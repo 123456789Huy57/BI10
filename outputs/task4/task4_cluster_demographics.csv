@@ -1,0 +1,4 @@
+﻿cluster_id,business_segment,customers,mean_age,female_share,largest_province,largest_province_share,largest_occupation,largest_occupation_share
+1,Lower-Activity Customers,339,57.54277286135693,0.4749262536873156,Thành phố Hồ Chí Minh,0.12389380530973451,Kỹ sư vật liệu,0.014749262536873156
+2,Digital Discretionary Enthusiasts,193,35.66321243523316,0.5854922279792746,Thành phố Hồ Chí Minh,0.13989637305699482,Chuyên viên công nghệ dệt may,0.02072538860103627
+3,High-Activity Variable Spenders,376,48.68882978723404,0.4946808510638298,Thành phố Hồ Chí Minh,0.13829787234042554,Biên tập viên chuyên đề tạp chí,0.010638297872340425

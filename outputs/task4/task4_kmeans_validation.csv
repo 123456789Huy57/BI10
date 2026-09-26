@@ -1,0 +1,2 @@
+﻿customers,selected_k,coverage,mean_seed_ari,minimum_seed_ari,features,scaler,n_init,random_state
+908,3,1.0,0.9937717383763122,0.9886758879569314,"mean_health, mean_engagement, mean_transaction_count, mean_discretionary_share, mean_online_share, mean_spending_volatility",StandardScaler,50,42

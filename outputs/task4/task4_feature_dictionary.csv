@@ -1,0 +1,10 @@
+﻿feature,role,definition
+mean_health,model,Mean financial-health score
+mean_engagement,model,Mean engagement score
+mean_transaction_count,model,Mean monthly transaction count
+mean_discretionary_share,model,Mean discretionary-spend ratio
+mean_online_share,model,Mean online-spend ratio
+mean_spending_volatility,model,Mean coefficient of variation of transaction spend
+demographics,profile only,"Age, gender, occupation, and province; excluded from clustering"
+financial context,profile only,"Income, credit limit, and utilization; excluded from clustering"
+support_state_overlay,post-model overlay,Prioritised annual health/engagement state; excluded from clustering

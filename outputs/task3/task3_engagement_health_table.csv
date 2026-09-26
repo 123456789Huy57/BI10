@@ -1,0 +1,4 @@
+﻿engagement_band,customer_months,customers,average_engagement,average_health,stressed_share,healthy_share,observed_next_months,next_month_low_health_rate
+High engagement (>=70),10051.0,908.0,79.01960998905581,65.9810864590588,0.008058899611978908,0.03382747985275097,9147.0,0.005466273095003827
+Middle engagement,845.0,262.0,66.8894674556213,71.0385798816568,0.015384615384615385,0.15857988165680473,841.0,0.027348394768133173
+Low engagement (<=30),,,,,,,,
