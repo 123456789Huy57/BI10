@@ -79,6 +79,7 @@ details{margin-top:18px}summary{cursor:pointer;min-height:44px;display:inline-fl
 table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
 th,td{padding:11px 16px 11px 0;border-top:1px solid var(--rule);text-align:right;vertical-align:top;line-height:1.4}
 th:first-child,td:first-child{text-align:left}th:last-child,td:last-child{padding-right:0}
+#ba-nhom th:first-child{min-width:8.5em}
 thead th{border-top:0;font-size:15px;font-weight:400;color:var(--mute);vertical-align:bottom}
 .txt td{text-align:left}.txt th{text-align:left}
 .rows li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 7.5em;gap:4px 18px;align-items:center;padding:13px 0;border-top:1px solid var(--rule);line-height:1.35}
@@ -298,8 +299,8 @@ function fixed(){
   $('#tq').textContent=t('Chia 908 khách thành bốn nhóm theo điểm tương tác thì điểm sức khỏe tài chính gần như bằng nhau. Hệ số tương quan Spearman là '+c+', rất gần 0.','Split 908 customers into four groups by engagement, and financial health is almost the same in each. The Spearman correlation is '+c+', very close to 0.');
   $('#tu').replaceChildren(...Q.map((q,i)=>barRow(t('Tương tác '+names[i][0].toLowerCase()+' ('+num(q[1],1)+')',names[i][1]+' engagement ('+num(q[1],1)+')'),q[2],num(q[2],1),t(num(q[0])+' khách',num(q[0])+' customers'))));
   $('#chi').replaceChildren(...D.spending.map((s,i)=>barRow(i?t('Tháng khỏe','Healthy months'):t('Tháng căng thẳng','Stressed months'),s[0],num(s[0],1)+'%',t(num(s[1])+' khách',num(s[1])+' customers'))));
-  $('#ba-nhom').replaceChildren(...table([t('Nhóm','Group'),t('Khách','Customers'),t('Giao dịch mỗi tháng','Transactions per month'),t('Chi không thiết yếu','Non-essential spending'),t('Điểm tương tác','Engagement'),t('Điểm sức khỏe','Health'),t('Từng căng thẳng','Ever stressed')],
-    D.segments.map((s,i)=>[pair(GROUPS[i+1]),num(s[0]),num(s[1]),num(s[2],1)+'%',num(s[3],1),num(s[4],1),t(num(s[5])+' khách ('+num(s[5]/s[0]*100,1)+'%)',num(s[5])+' customers ('+num(s[5]/s[0]*100,1)+'%)')])));
+  $('#ba-nhom').replaceChildren(...table([t('Nhóm','Group'),t('Khách','Customers'),t('Khách từng căng thẳng','Ever stressed'),t('Giao dịch mỗi tháng','Transactions per month'),t('Chi không thiết yếu','Non-essential spending'),t('Điểm tương tác','Engagement'),t('Điểm sức khỏe','Health')],
+    D.segments.map((s,i)=>[pair(GROUPS[i+1]),num(s[0]),num(s[5])+' ('+num(s[5]/s[0]*100,1)+'%)',num(s[1]),num(s[2],1)+'%',num(s[3],1),num(s[4],1)])));
 }
 
 function language(l){
