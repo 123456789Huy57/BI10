@@ -1,0 +1,77 @@
+# BI10, Team 4ward
+
+Bài phân tích của Team 4ward cho vòng 1 BI10. Ngân hàng ITB trong đề bài muốn hiểu chi tiêu, mức tương tác và sức khỏe tài chính của khách để hỗ trợ đúng người.
+
+Dữ liệu là dữ liệu tổng hợp: 999 khách, 12 tháng năm 2025. Không có khách hàng thật.
+
+## Kết quả chính
+
+**Tương tác cao không có nghĩa là tài chính khỏe.** Tháng 12 có mức tương tác cao nhất năm (79,17) và sức khỏe tài chính thấp nhất năm (54,25).
+
+| Câu hỏi | Kết quả |
+|---|---|
+| Vì sao chi tiêu tháng 12 cao nhất? | Số giao dịch tăng 187,3% so với tháng 2. Số khách gần như không đổi, giá trị mỗi giao dịch giảm 2,6% |
+| Tháng căng thẳng khác gì tháng khỏe? | Chi tiêu không thiết yếu chiếm 72,0% ở tháng căng thẳng, 38,9% ở tháng khỏe |
+| Ai cần hỗ trợ trước? | 64 khách từng vừa căng thẳng vừa tương tác cao. 14 khách bị lặp lại từ 2 tháng, 50 khách chỉ bị 1 tháng |
+| Khách chia thành mấy nhóm? | 3 nhóm theo hành vi (339, 193 và 376 khách). Điểm sức khỏe trung bình của 3 nhóm gần bằng nhau |
+
+Căng thẳng là tháng có `financial_health_score` dưới 40, khỏe là từ 80, tương tác cao là `engagement_score` từ 70.
+
+![Giao dịch, tương tác và sức khỏe tài chính theo tháng](outputs/tong_quan_12_thang.png)
+
+Hai đường điểm vẽ trên trục từ 40 đến 90. Số lấy từ `outputs/task1/deep_monthly_customer_activity.csv`.
+
+## Nguyên tắc phân tích
+
+- So sánh khách với khách thì mỗi khách chỉ tính một dòng, không coi 12 tháng của một người là 12 người.
+- Kết quả là mối liên hệ, không kết luận nguyên nhân.
+- Điểm sức khỏe tài chính không được dùng để duyệt, từ chối hay giới hạn tín dụng.
+- Một tháng căng thẳng chưa đủ để can thiệp mạnh. Phải xem có lặp lại không.
+
+## Cách làm việc với AI
+
+Nhóm làm phần phân tích và slide cùng AI agent. Các file dưới đây ghi lại phạm vi, ngưỡng và những điều không được kết luận, để phiên làm việc sau không tự đổi.
+
+- [`AGENT_HANDOFF_BI10_TEAM4WARD.md`](AGENT_HANDOFF_BI10_TEAM4WARD.md): file bàn giao cho agent tiếp theo. Mục 4 là ngưỡng cố định, mục 14 là các lỗi đã sửa, mục 15 là giới hạn.
+- [`analysis_prompts_and_slide_map.md`](analysis_prompts_and_slide_map.md): prompt cho từng task và slide tương ứng.
+- `slides_*.md`, `TASK*_SLIDE_PROMPT.md`: prompt làm slide, kèm số liệu được phép dùng.
+
+Hai lỗi đã được phát hiện và sửa trong quá trình đó:
+
+1. Bản đầu của Task 1, câu 2 coi các tháng lặp lại của cùng một khách là các khách độc lập. Kiểm định đã được làm lại theo từng khách.
+2. Bản đầu của Task 4 phân tích độ trễ (lead-lag), trong khi đề yêu cầu phân nhóm khách. Phần này đã được thay bằng K-Means.
+
+## Cấu trúc
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `Task 1.py` đến `Task 5.py` | Mã phân tích của từng task |
+| `outputs/task1` đến `outputs/task5` | Báo cáo, bảng số và biểu đồ. Mở `task*_report.md` trước |
+| `kiem_tra_so_lieu.py` | Tính lại các số chính và so với báo cáo |
+| `data_dictionary.xlsx` | Mô tả các cột |
+
+## Chạy lại
+
+```bash
+pip install -r requirements.txt
+python kiem_tra_so_lieu.py
+python "Task 3.py"
+python "Task 4.py"
+python "Task 5.py"
+```
+
+## Dữ liệu
+
+- `consumer_financial_health_engagement_2025.csv` có trong repo, mỗi dòng là một khách trong một tháng.
+- File giao dịch `consumer_transactions_2025.parquet.gz` (khoảng 1,85 triệu dòng) không có trong repo. Task 1 và Task 2 cần file này; đặt nó ở thư mục gốc rồi chạy.
+
+## Điểm cần lưu ý
+
+`Task 2.py` trong repo tính "tương tác cao" theo phân vị 75 (81,4 điểm), còn báo cáo và Task 3, 4, 5 dùng ngưỡng 70. Ngưỡng 70 phủ 92,2% số tháng nên khá rộng. Số khách vừa căng thẳng vừa tương tác cao thay đổi theo ngưỡng:
+
+| Ngưỡng tương tác | Số tháng được tính là cao | Khách từng gặp | Lặp lại từ 2 tháng |
+|---:|---:|---:|---:|
+| 70 (dùng trong báo cáo) | 92,2% | 64 | 14 |
+| 75 | 74,6% | 59 | 12 |
+| 80 | 35,1% | 45 | 6 |
+| 81,4 | 25,3% | 43 | 6 |

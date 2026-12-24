@@ -60,6 +60,10 @@ def load_customer_data() -> pd.DataFrame:
 
 def load_transaction_data() -> pd.DataFrame:
     """Read the gzip-wrapped CSV directly without extracting a duplicate file."""
+    if not TRANSACTION_FILE.exists():
+        raise SystemExit(
+            f"Thiếu {TRANSACTION_FILE.name}. File giao dịch không có trong repo; xem mục Dữ liệu trong README.md."
+        )
     with gzip.open(TRANSACTION_FILE, "rt", encoding="utf-8", newline="") as source:
         return pd.read_csv(source, usecols=TRANSACTION_COLUMNS, low_memory=False)
 

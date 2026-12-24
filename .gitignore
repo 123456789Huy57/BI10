@@ -1,0 +1,3 @@
+__pycache__/
+*.pyc
+consumer_transactions_2025.parquet.gz

@@ -29,6 +29,10 @@ def read_transactions():
     cols = ["consumer_id", "activity_datetime", "spending_category",
             "spend_amount_vnd", "transaction_channel", "online_transaction_flag",
             "transaction_month", "essential_spending_flag"]
+    if not TRANSACTION_FILE.exists():
+        raise SystemExit(
+            f"Thiếu {TRANSACTION_FILE.name}. File giao dịch không có trong repo; xem mục Dữ liệu trong README.md."
+        )
     with gzip.open(TRANSACTION_FILE, "rt", encoding="utf-8", newline="") as f:
         d = pd.read_csv(f, usecols=cols, low_memory=False)
     d["activity_datetime"] = pd.to_datetime(d["activity_datetime"])
