@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bảng phân tích BI10, Team 4ward</title>
+<meta name="description" content="Tương tác và sức khỏe tài chính của khách ngân hàng qua 12 tháng: lọc theo tháng, theo nhóm khách và theo ngưỡng.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23102A43%22/%3E%3Cpath d=%22M9 23v-7M16 23V9M23 23V13%22 stroke=%22%23fff%22 stroke-width=%223.5%22/%3E%3C/svg%3E">
+<style>
+
+:root{--pad:clamp(20px,4.4vw,72px);--navy:#102A43;--pale:#7F9BB5;--eng:#2563EB;--hea:#C2415B;--rule:#D5DBE1;--mute:#59626C;--body:#2C333A;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--body);font:400 17px/1.55 HK,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
+ul{list-style:none}
+h1,h2,h3,b,th{color:#000;font-weight:600}
+h1,h2{letter-spacing:-.025em;text-wrap:balance}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid #1D4ED8;outline-offset:3px}
+.nav{display:flex;align-items:center;gap:8px 24px;padding:0 var(--pad);min-height:68px;font-size:16px}
+.nav a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:#000}
+.nav .me{font-weight:600;margin-right:auto}.nav .back{color:var(--mute)}.nav .back:hover{color:#000}
+.lang{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.lang button{min-height:36px;padding:0 11px;font-size:14px;color:var(--mute)}
+.lang button[aria-pressed=true]{background:#000;color:#fff}
+.lang button:focus-visible{outline-offset:-3px}.lang [aria-pressed=true]:focus-visible{outline-color:#fff}
+.top{background:var(--navy);color:#fff;padding:clamp(40px,5vw,76px) var(--pad)}
+.top h1{color:#fff;font-size:clamp(32px,4vw,58px);line-height:1.06;max-width:19em}
+.top p{font-size:clamp(18px,1.5vw,21px);line-height:1.5;max-width:44em;margin-top:20px}
+.top .src{font-size:16px;color:#C9D6E2;margin-top:14px}
+section{padding:clamp(44px,5vw,76px) var(--pad);border-top:1px solid var(--rule)}
+section:first-of-type{border-top:0}
+h2{font-size:clamp(26px,2.5vw,38px);line-height:1.12}
+.lead{max-width:44em;margin-top:12px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px clamp(32px,5vw,88px);align-items:start}
+.note{font-size:15px;line-height:1.5;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;border:1px solid #8A96A3;border-radius:6px;font-size:16px;transition:background .14s,color .14s,transform .12s var(--ease)}
+.chips button:hover{border-color:#000}.chips button:active{transform:scale(.97)}
+.chips [aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+#nhom{margin:24px 0 8px}
+.tiles{display:grid;grid-template-columns:auto repeat(6,minmax(0,1fr));gap:20px clamp(16px,2vw,32px);margin:28px 0 20px;align-items:start}
+.tiles h3{font-size:clamp(26px,2.2vw,34px);line-height:1.1;letter-spacing:-.02em;min-width:5.4em}
+.tiles b{font-size:24px;line-height:1.25;white-space:nowrap}
+.tiles span{font-size:15px;line-height:1.35}
+.tiles small{font-size:14px;line-height:1.4;color:var(--mute);margin-top:2px}
+.key{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);margin-right:7px;vertical-align:middle}
+.key.sq{width:11px;height:11px}
+.chart{position:relative;padding-left:40px;--bar:170px;--gap:44px;--line:200px;--foot:34px}
+.chart h3{position:absolute;left:0;font-size:15px;font-weight:400;line-height:1.3;color:var(--body)}
+.chart .t1{top:0}.chart .t2{top:calc(32px + var(--bar) + 12px)}
+.area{position:relative;height:calc(32px + var(--bar) + var(--gap) + var(--line) + var(--foot))}
+.tick{position:absolute;left:-40px;right:0;border-top:1px solid #E4E8EC;font-size:14px;line-height:1;color:var(--mute);pointer-events:none}
+.tick span{position:absolute;left:0;top:-7px;background:#fff;padding-right:6px;min-width:34px}
+.tick.base{border-color:#8A96A3}
+.pick{position:absolute;top:26px;bottom:0;left:0;width:calc(100%/12);background:#E9EDF1;border-radius:4px;transition:transform .16s var(--ease)}
+.months{position:absolute;inset:26px 0 0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.months button{position:relative;border-radius:4px;touch-action:manipulation}
+.months button:hover{background:rgba(16,42,67,.05)}
+.months button:focus-visible{outline-offset:-2px}
+.months .n{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:15px;color:var(--mute)}
+.months [aria-pressed=true] .n{color:#000;font-weight:600}
+.months .slot{position:absolute;left:50%;top:6px;height:var(--bar);width:min(58%,24px);transform:translateX(-50%);overflow:hidden;border-radius:4px 4px 0 0}
+.months .bar{position:absolute;inset:0;background:var(--pale);border-radius:4px 4px 0 0;transform:translateY(calc(100% - var(--h)));transition:transform .24s var(--ease)}
+.months [aria-pressed=true] .bar{background:var(--navy)}
+.months .dot{position:absolute;left:50%;top:calc(6px + var(--bar) + var(--gap));width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff;transform:translateY(var(--y));transition:transform .24s var(--ease)}
+.area svg{position:absolute;left:0;top:calc(32px + var(--bar) + var(--gap));width:100%;height:var(--line);overflow:visible;pointer-events:none;z-index:1}
+.area svg path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.area svg.moi path{animation:hien .24s var(--ease)}
+@keyframes hien{from{opacity:0}}
+.months .dot{z-index:2}
+.tip{position:absolute;z-index:5;top:34px;left:0;width:210px;padding:10px 12px;background:#fff;border:1px solid #8A96A3;border-radius:6px;font-size:14px;line-height:1.5;pointer-events:none;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}.tip b{font-size:16px}.tip div{display:flex;justify-content:space-between;gap:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;margin:14px 0 0 40px}
+details{margin-top:18px}summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-weight:600;color:#000;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{padding:11px 16px 11px 0;border-top:1px solid var(--rule);text-align:right;vertical-align:top;line-height:1.4}
+th:first-child,td:first-child{text-align:left}th:last-child,td:last-child{padding-right:0}
+thead th{border-top:0;font-size:15px;font-weight:400;color:var(--mute);vertical-align:bottom}
+.txt td{text-align:left}.txt th{text-align:left}
+.rows li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 7.5em;gap:4px 18px;align-items:center;padding:13px 0;border-top:1px solid var(--rule);line-height:1.35}
+.rows li:first-child{border-top:0}
+.rows .v{color:#000;font-weight:600}.rows .v small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+.track{position:relative;height:20px;overflow:hidden}
+.track i{position:absolute;inset:0;border-radius:0 4px 4px 0;background:var(--c,var(--navy));transform:translateX(calc(var(--w) - 100%));transition:transform .24s var(--ease)}
+.track i.over{box-shadow:2px 0 0 #fff}
+.big{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:16px clamp(24px,3vw,48px);margin:0 0 14px}
+.big dt{font-size:15px;line-height:1.35;max-width:11em}.big dd{color:#000;font-weight:600;font-size:30px;line-height:1.15}
+.big>div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.tiles>div{display:flex;flex-direction:column}
+.lim li{padding:12px 0;border-top:1px solid var(--rule)}.lim li:first-child{border-top:0;padding-top:0}
+footer{background:var(--navy);color:#fff;padding:32px var(--pad);display:flex;flex-wrap:wrap;gap:4px 28px}
+footer a{min-height:44px;display:inline-flex;align-items:center}footer :focus-visible{outline-color:#fff}
+@media (max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles h3{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){body{font-size:16px}.nav .back{display:none}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.big{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.chips button{padding:0 12px}
+.chart{padding-left:32px;--bar:130px;--line:170px}.tick{left:-32px}.legend{margin-left:0}.months .n{font-size:14px}
+.rows li{grid-template-columns:minmax(0,1fr) auto}.rows .track{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="nav"><a class="me" href="https://github.com/123456789Huy57/BI10">BI10, Team 4ward</a><div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-l="vi" aria-pressed="true">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></header>
+<main>
+<div class="top">
+<h1 data-en="Are customers who engage a lot with the bank also financially healthy?">Khách tương tác nhiều với ngân hàng có phải là khách có tài chính khỏe không?</h1>
+<p data-en="Not necessarily. Across customers, the two scores are almost unrelated. In December, engagement was the highest of the year and financial health the lowest.">Chưa chắc. So khách với khách, hai điểm gần như không liên quan. Riêng tháng 12, điểm tương tác cao nhất năm còn điểm sức khỏe tài chính thấp nhất năm.</p>
+<p class="src" data-en="BI10 case by Team 4ward. Synthetic data from the brief: 999 customers, 12 months of 2025. No real customers.">Bài thi BI10 của Team 4ward. Dữ liệu tổng hợp của đề bài: 999 khách, 12 tháng năm 2025. Không có khách hàng thật.</p>
+</div>
+
+<section aria-labelledby="h-thang">
+<h2 id="h-thang" data-en="Month by month">Diễn biến theo tháng</h2>
+<p class="lead" data-en="In every group, December has the most transactions and the lowest financial health. Choose a group, then click a month.">Ở nhóm khách nào, tháng 12 cũng có nhiều giao dịch nhất và điểm sức khỏe tài chính thấp nhất. Chọn nhóm khách, rồi bấm vào một tháng.</p>
+<div class="chips" id="nhom" role="group" aria-label="Nhóm khách"></div>
+<p class="note" id="nhom-ghi"></p>
+<div class="tiles" aria-live="polite"><h3 id="thang"></h3></div>
+<figure class="chart">
+<h3 class="t1" data-en="Transactions (thousands)">Số giao dịch (nghìn)</h3>
+<h3 class="t2" data-en="Average score, axis from 40 to 90">Điểm trung bình, trục từ 40 đến 90</h3>
+<div class="area"><div class="pick"></div><div id="ticks"></div><svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path stroke="#2563EB"/><path stroke="#C2415B"/></svg><div class="months" role="group" aria-label="Tháng"></div><div class="tip" aria-hidden="true"></div></div>
+</figure>
+<div class="legend"><span><i class="key" style="--c:var(--eng)"></i><span data-en="Engagement score">Điểm tương tác</span></span><span><i class="key" style="--c:var(--hea)"></i><span data-en="Financial health score">Điểm sức khỏe tài chính</span></span></div>
+<details><summary data-en="Show the 12-month table">Xem bảng số 12 tháng</summary><div class="scroll" tabindex="0" role="region" aria-label="Bảng số 12 tháng"><table id="bang"></table></div></details>
+</section>
+
+<section class="two" aria-labelledby="h-diem">
+<div><h2 id="h-diem" data-en="Engagement and financial health, customer by customer">Tương tác và sức khỏe tài chính của từng khách</h2>
+<p class="lead" id="tq"></p>
+<p class="note" style="margin-top:12px" data-en="One row per customer: the average of their scores over the year. Within a month, more engaged customers tend to score lower on health, so engagement is no sign of good health.">Mỗi khách tính một dòng, là điểm trung bình cả năm. Nếu xét trong cùng một tháng, khách tương tác nhiều hơn còn có xu hướng có điểm sức khỏe thấp hơn. Vì vậy không thể nhìn mức tương tác để đoán tài chính khỏe.</p></div>
+<div><h3 data-en="Average financial health score, by engagement (score in brackets)">Điểm sức khỏe tài chính trung bình, theo mức tương tác (điểm trong ngoặc)</h3><ul class="rows" id="tu"></ul></div>
+</section>
+
+<section class="two" aria-labelledby="h-ai">
+<div><h2 id="h-ai" data-en="Who to support first">Khách cần hỗ trợ trước</h2>
+<p class="lead" data-en="Customers who had a stressed month (health below 40) while still highly engaged. The count depends on what “highly engaged” means, so change the threshold to see.">Khách từng có tháng căng thẳng (điểm sức khỏe dưới 40) trong lúc vẫn tương tác cao. Số khách phụ thuộc vào cách hiểu “tương tác cao”, bạn đổi ngưỡng để xem.</p>
+<div class="chips" id="nguong" role="group" aria-label="Ngưỡng tương tác cao" style="margin-top:22px"></div>
+<p class="note" id="nguong-ghi" style="margin-top:12px" aria-live="polite"></p>
+<p class="note" style="margin-top:12px" data-en="The report and Tasks 3, 4 and 5 use 70, while the code of Task 2 uses 81.4. Which one to keep is the team’s decision, so this page only shows both.">Báo cáo và Task 3, 4, 5 dùng 70, còn mã của Task 2 dùng 81,4. Giữ ngưỡng nào là quyết định của nhóm, trang này chỉ trình bày cả hai.</p></div>
+<div><dl class="big" id="dem" aria-live="polite"></dl>
+<ul class="rows" id="theo-nhom"></ul>
+<div class="legend" style="margin-left:0"><span><i class="key sq" style="--c:var(--navy)"></i><span data-en="Repeated, 2 months or more">Lặp lại từ 2 tháng</span></span><span><i class="key sq" style="--c:var(--pale)"></i><span data-en="One month only">Chỉ 1 tháng</span></span></div>
+<h3 style="margin-top:32px" data-en="What the team proposes">Đề xuất của nhóm</h3>
+<table class="txt" style="margin-top:8px"><tbody>
+<tr><th scope="row" data-en="Repeated">Lặp lại từ 2 tháng</th><td data-en="Offer direct support if the customer agrees: a spending review and a payment calendar.">Mời hỗ trợ trực tiếp nếu khách đồng ý: xem lại chi tiêu, lịch thanh toán.</td></tr>
+<tr><th scope="row" data-en="One month">Chỉ 1 tháng</th><td data-en="A light check-in in the app. One month is not enough reason to step in.">Hỏi thăm nhẹ trong app. Một tháng chưa đủ để can thiệp.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="two" aria-labelledby="h-chi">
+<div><h2 id="h-chi" data-en="Spending in stressed and healthy months">Chi tiêu ở tháng căng thẳng và tháng khỏe</h2>
+<p class="lead" data-en="In stressed months, most spending goes to non-essentials. In healthy months it is the other way round.">Ở tháng căng thẳng, phần lớn chi tiêu là không thiết yếu. Ở tháng khỏe thì ngược lại.</p>
+<p class="note" style="margin-top:12px" data-en="Stressed: health below 40. Healthy: 80 or above. All 999 customers; the group filter does not apply here.">Căng thẳng: điểm sức khỏe dưới 40. Khỏe: từ 80. Tính trên cả 999 khách, không theo bộ lọc nhóm.</p></div>
+<div><h3 data-en="Non-essential share of spending">Tỷ trọng chi tiêu không thiết yếu</h3><ul class="rows" id="chi"></ul></div>
+</section>
+
+<section aria-labelledby="h-nhom">
+<h2 id="h-nhom" data-en="Three customer groups">Ba nhóm khách</h2>
+<p class="lead" data-en="Grouped by behaviour with K-Means. Average health is close across the groups, but the lower-activity group has the most customers who were ever stressed.">Chia theo hành vi bằng K-Means. Điểm sức khỏe trung bình của ba nhóm gần bằng nhau, nhưng nhóm ít giao dịch có nhiều khách từng căng thẳng nhất.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Bảng ba nhóm khách" style="margin-top:20px"><table id="ba-nhom"></table></div>
+</section>
+
+<section class="two" aria-labelledby="h-gh">
+<h2 id="h-gh" data-en="Limits">Giới hạn</h2>
+<ul class="lim">
+<li data-en="These are associations, not causes.">Đây là mối liên hệ, chưa phải nguyên nhân.</li>
+<li data-en="The brief does not say how the two scores are calculated.">Đề bài không cho biết hai điểm được tính thế nào.</li>
+<li data-en="These scores must not be used to approve, refuse or limit credit.">Không dùng các điểm này để duyệt, từ chối hay giới hạn tín dụng.</li>
+<li data-en="This page holds only totals and averages, with no row for any single customer.">Trang này chỉ chứa số tổng và trung bình, không có dòng nào của từng khách.</li>
+</ul>
+</section>
+</main>
+<footer><a href="https://github.com/123456789Huy57/BI10" data-en="Repo, data and code">Repo, dữ liệu và mã nguồn</a><a href="https://github.com/123456789Huy57/BI10/blob/main/AGENT_HANDOFF_BI10_TEAM4WARD.md" data-en="AI handoff file">File bàn giao cho AI</a></footer>
+<script type="application/json" id="data">{"months":[[[916,104727,185570,76.58,71.72],[919,97657,174365,76.17,73.63],[920,143789,254750,77.51,67.28],[919,134970,236321,77.27,68.7],[917,146875,257623,78.2,66.93],[911,173869,305573,78.6,63.3],[913,172444,299556,78.36,63.79],[911,176118,304519,78.74,63.3],[919,140185,246521,77.67,67.74],[917,138106,243006,77.71,68.18],[912,143056,248796,77.87,67.53],[918,280598,488033,79.17,54.25]],[[339,20696,35957,72.48,72.19],[339,19333,33493,72.31,73.95],[339,28317,48890,74.75,67.72],[339,26620,45970,74.33,68.91],[339,29053,50051,75.48,67.41],[339,34451,58378,76.05,64.07],[339,34148,59119,75.88,64.13],[339,35271,59791,75.92,63.72],[339,28112,49077,74.54,67.89],[339,27268,47594,74.51,68.58],[339,28291,48928,74.88,68.01],[339,55669,92848,78.15,54.57]],[[193,27622,61680,79.67,72.38],[193,25601,57392,79.74,74.11],[193,37732,85779,80.5,67.43],[193,35549,79131,80.22,69.08],[193,38536,85155,80.73,67.55],[193,45589,101519,81.06,63.72],[193,44926,98763,80.91,64.42],[193,45631,100251,81.18,64.29],[193,36507,80748,80.49,68.27],[193,36224,80739,80.61,68.88],[193,37832,83878,81.13,67.46],[193,73556,162360,81.38,55.19]],[[376,56344,87134,79.28,71.07],[376,52608,81826,78.6,73.27],[376,77615,118289,79.35,66.77],[376,72709,109904,79.26,68.37],[376,79203,121134,80.07,66.29],[376,93795,145128,79.88,62.38],[376,93330,141147,79.82,63.15],[376,95182,143930,80.26,62.42],[376,75452,114715,79.89,67.42],[376,74540,113464,79.72,67.52],[376,76901,115543,79.16,67.17],[376,151277,231168,79.88,53.21]]],"thresholds":[{"value":70,"coverage":92.2,"ever":64,"repeat":14,"groups":[[41,10],[5,0],[18,4]]},{"value":75,"coverage":74.6,"ever":59,"repeat":12,"groups":[[38,8],[5,0],[16,4]]},{"value":80,"coverage":35.1,"ever":45,"repeat":6,"groups":[[34,5],[4,0],[7,1]]},{"value":81.4,"coverage":25.3,"ever":43,"repeat":6,"groups":[[32,5],[4,0],[7,1]]}],"quartiles":[[228,73.7,66.6],[227,77.6,66.4],[226,79.3,66.3],[227,81.7,66.2]],"correlation":-0.06,"spending":[[72.0,70],[38.9,303]],"segments":[[339,90,49.6,74.9,66.8,45],[193,210,59.6,80.6,66.9,5],[376,221,49.4,79.6,65.8,19]]}</script>
+<script>
+(function(){
+'use strict';
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const EN_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const GROUPS=[['Tất cả khách','All customers'],['Ít giao dịch','Lower activity'],['Chi không thiết yếu nhiều','Digital discretionary'],['Giao dịch nhiều, chi thất thường','High activity, variable spending']];
+const FEB=1,Y0=40,Y1=90;
+const S={lang:'vi',group:0,month:11,limit:0};
+
+const t=(vi,en)=>S.lang==='en'?en:vi;
+const pair=p=>t(p[0],p[1]);
+const num=(x,d)=>x.toLocaleString(S.lang==='en'?'en-US':'vi-VN',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const signed=(x,d)=>(x>0?'+':x<0?'\u2212':'')+num(Math.abs(x),d);
+const monthName=m=>t('Tháng '+(m+1),EN_MONTHS[m]);
+const table=(head,rows)=>{const h=el('thead'),b=el('tbody'),tr=el('tr');
+  head.forEach(x=>{const c=el('th',x);c.scope='col';tr.append(c)});h.append(tr);
+  rows.forEach(r=>{const row=el('tr');r.forEach((x,i)=>{const c=el(i?'td':'th',x);if(!i)c.scope='row';row.append(c)});b.append(row)});return [h,b]};
+const barRow=(name,width,value,small,under)=>{const li=el('li'),track=el('div',undefined,'track'),v=el('span',value,'v');
+  track.setAttribute('aria-hidden','true');
+  if(under!==undefined){const u=el('i');u.style.cssText='--c:var(--pale);--w:'+under+'%';track.append(u)}
+  const i=el('i');i.className=under!==undefined?'over':'';i.style.cssText='--w:'+width+'%'+(width?'':';visibility:hidden');track.append(i);
+  if(small)v.append(el('small',small));li.append(el('span',name),track,v);return li};
+
+/* [khách, giao dịch, chi tiêu (triệu đồng), tương tác, sức khỏe] */
+const METRICS=[
+  {vi:'chi tiêu, tỷ đồng',en:'spending, billion VND',get:r=>r[2]/1000,d:1},
+  {vi:'giao dịch',en:'transactions',get:r=>r[1],d:0},
+  {vi:'đồng mỗi giao dịch',en:'VND per transaction',get:r=>r[2]*1e6/r[1],d:0,round:1000},
+  {vi:'khách có dữ liệu',en:'customers with data',get:r=>r[0],d:0},
+  {vi:'điểm tương tác',en:'engagement score',get:r=>r[3],d:2,points:1,c:'--eng'},
+  {vi:'điểm sức khỏe tài chính',en:'financial health score',get:r=>r[4],d:2,points:1,c:'--hea'}];
+
+function tiles(){
+  const rows=D.months[S.group],now=rows[S.month],base=rows[FEB];
+  $('#thang').textContent=monthName(S.month);
+  let list=$('.tiles').querySelectorAll('div');
+  if(!list.length){METRICS.forEach(()=>{const d=el('div');d.append(el('b'),el('span'),el('small'));$('.tiles').append(d)});list=$('.tiles').querySelectorAll('div')}
+  METRICS.forEach((m,i)=>{
+    const all=rows.map(m.get),v=m.get(now),b=m.get(base),[value,label,note]=list[i].children;
+    value.textContent=num(m.round?Math.round(v/m.round)*m.round:v,m.d);
+    label.textContent='';if(m.c){const k=el('i',undefined,'key');k.style.setProperty('--c','var('+m.c+')');label.append(k)}label.append(t(m.vi,m.en));
+    const parts=[];
+    if(m.points||i===1){if(v===Math.max(...all))parts.push(t('Cao nhất năm','Highest of the year'));if(v===Math.min(...all))parts.push(t('Thấp nhất năm','Lowest of the year'))}
+    if(S.month!==FEB){const change=m.points?v-b:(v/b-1)*100;
+      const text=change===0?t('không đổi','no change'):signed(change,m.points?2:1)+(m.points?t(' điểm',' points'):'%');
+      parts.push(t(text+' so với tháng 2',text+' vs February'))}
+    note.textContent=parts.join('. ');
+  });
+}
+
+const niceStep=max=>{const p=10**Math.floor(Math.log10(max));return [.2,.25,.5,1,2].map(x=>x*p).find(s=>max/s<=4)};
+const months=$('.months');
+for(let m=0;m<12;m++){const b=el('button');b.type='button';b.innerHTML='<span class="slot"><span class="bar"></span></span><i class="dot" style="--c:var(--eng)"></i><i class="dot" style="--c:var(--hea)"></i><span class="n"></span>';b.querySelector('.n').textContent=m+1;months.append(b)}
+const buttons=[...months.children];
+
+function chart(fresh){
+  const rows=D.months[S.group],tx=rows.map(r=>r[1]/1000),step=niceStep(Math.max(...tx)),top=Math.ceil(Math.max(...tx)/step)*step;
+  const line=getComputedStyle($('.chart')).getPropertyValue('--line'),y=v=>1-(v-Y0)/(Y1-Y0);
+  $('.pick').style.transform='translateX('+S.month*100+'%)';
+  buttons.forEach((b,m)=>{const r=rows[m],dots=b.querySelectorAll('.dot');
+    b.setAttribute('aria-pressed',m===S.month);b.tabIndex=m===S.month?0:-1;
+    b.setAttribute('aria-label',t('Tháng '+(m+1),(m+1)+', '+EN_MONTHS[m])+': '+num(r[1])+t(' giao dịch, tương tác ',' transactions, engagement ')+num(r[3],2)+t(', sức khỏe tài chính ',', financial health ')+num(r[4],2));
+    b.querySelector('.bar').style.setProperty('--h',tx[m]/top*100+'%');
+    dots[0].style.setProperty('--y','calc('+line+' * '+y(r[3])+')');dots[1].style.setProperty('--y','calc('+line+' * '+y(r[4])+')')});
+  if(!fresh)return;
+  const svg=$('.area svg');[3,4].forEach((k,i)=>svg.children[i].setAttribute('d','M'+rows.map((r,m)=>(m*100+50)+' '+(y(r[k])*100).toFixed(2)).join('L')));
+  svg.classList.remove('moi');void svg.getBoundingClientRect();svg.classList.add('moi');
+  const ticks=$('#ticks');ticks.textContent='';
+  const add=(css,label,base)=>{const d=el('div',undefined,'tick'+(base?' base':''));d.style.top=css;d.append(el('span',label));ticks.append(d)};
+  for(let v=0;v<=top+1e-9;v+=step)add('calc(32px + var(--bar) * '+(1-v/top)+')',num(v),v===0);
+  [40,50,60,70,80,90].forEach(v=>add('calc(32px + var(--bar) + var(--gap) + var(--line) * '+y(v)+')',num(v),v===40));
+  $('#bang').replaceChildren(...table([t('Tháng','Month'),t('Khách','Customers'),t('Giao dịch','Transactions'),t('Chi tiêu (tỷ đồng)','Spending (billion VND)'),t('Tương tác','Engagement'),t('Sức khỏe','Health')],
+    rows.map((r,m)=>[monthName(m),num(r[0]),num(r[1]),num(r[2]/1000,1),num(r[3],2),num(r[4],2)])));
+}
+
+const tip=$('.tip');
+function showTip(m){
+  const r=D.months[S.group][m];tip.textContent='';tip.append(el('b',monthName(m)));
+  [[t('Giao dịch','Transactions'),num(r[1]),'--navy'],[t('Tương tác','Engagement'),num(r[3],2),'--eng'],[t('Sức khỏe','Health'),num(r[4],2),'--hea']].forEach(([name,v,c])=>{
+    const d=el('div'),l=el('span'),k=el('i',undefined,'key');k.style.setProperty('--c','var('+c+')');l.append(k,name);d.append(l,el('b',v));tip.append(d)});
+  const w=$('.area').clientWidth,c=w/12;tip.style.left=(m<6?Math.min((m+1)*c+4,w-210):Math.max(m*c-214,0))+'px';tip.classList.add('on');
+}
+buttons.forEach((b,m)=>{
+  b.addEventListener('click',()=>{S.month=m;tiles();chart()});
+  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showTip(m)});
+  b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))showTip(m)});
+  b.addEventListener('blur',()=>tip.classList.remove('on'));
+  b.addEventListener('keydown',e=>{const to={ArrowRight:(m+1)%12,ArrowLeft:(m+11)%12,Home:0,End:11}[e.key];if(to===undefined)return;e.preventDefault();S.month=to;tiles();chart();buttons[to].focus()});
+});
+months.addEventListener('pointerleave',()=>tip.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tip.classList.remove('on')});
+
+function chips(box,labels,selected,pick){
+  if(!box.children.length)labels.forEach((_,i)=>{const b=el('button');b.type='button';b.addEventListener('click',()=>pick(i));box.append(b)});
+  [...box.children].forEach((b,i)=>{b.textContent=labels[i];b.setAttribute('aria-pressed',i===selected)});
+}
+function group(){
+  chips($('#nhom'),GROUPS.map(pair),S.group,i=>{S.group=i;group();tiles();chart(true)});
+  $('#nhom-ghi').textContent=S.group?t(num(D.segments[S.group-1][0])+' khách trong nhóm này. Ba nhóm chỉ gồm 908 khách có dữ liệu từ 10 tháng trở lên.',num(D.segments[S.group-1][0])+' customers in this group. The three groups cover only the 908 customers with at least 10 months of data.')
+    :t('Cả 999 khách. Vài khách thiếu dữ liệu ở một số tháng.','All 999 customers. Some have no data in some months.');
+}
+
+const updateRows=(box,rows)=>{ // giữ phần tử cũ để thanh trượt tới giá trị mới
+  if(box.children.length!==rows.length){box.replaceChildren(...rows);return}
+  rows.forEach((r,i)=>{const [name,track,value]=box.children[i].children,[newName,newTrack,newValue]=r.children;
+    name.replaceWith(newName);value.replaceWith(newValue);
+    const a=track.querySelectorAll('i'),b=newTrack.querySelectorAll('i');b.forEach((x,k)=>{a[k].style.cssText=x.style.cssText})})};
+function limit(){
+  const T=D.thresholds,x=T[S.limit],max=T[0].groups[0][0],dec=v=>Number.isInteger(v)?0:1;
+  chips($('#nguong'),T.map(r=>t('Từ ','From ')+num(r.value,dec(r.value))),S.limit,i=>{S.limit=i;limit()});
+  const why=S.limit===0?t('Đây là ngưỡng trong báo cáo của nhóm. Ngưỡng này khá rộng: ','This is the threshold in the team’s report. It is quite broad: ')
+    :S.limit===T.length-1?t('Đây là phân vị 75, đang dùng trong mã của Task 2: ','This is the 75th percentile, used in the code of Task 2: '):t('Mức ở giữa, để tham khảo: ','A level in between, for reference: ');
+  $('#nguong-ghi').textContent=why+t(num(x.coverage,1)+'% số tháng được tính là tương tác cao.',num(x.coverage,1)+'% of customer-months count as highly engaged.');
+  const box=$('#dem');box.textContent='';
+  [[x.ever,t('khách từng gặp','customers ever affected')],[x.repeat,t('lặp lại từ 2 tháng','in 2 months or more')],[x.ever-x.repeat,t('chỉ 1 tháng','in one month only')]].forEach(([v,l])=>{const d=el('div');d.append(el('dt',l),el('dd',num(v)));box.append(d)});
+  updateRows($('#theo-nhom'),x.groups.map(([ever,rep],i)=>barRow(pair(GROUPS[i+1]),rep/max*100,t(ever+' khách',ever+' customers'),t(rep+' lặp lại',rep+' repeated'),ever/max*100)));
+}
+
+function fixed(){
+  const Q=D.quartiles,names=[['Thấp nhất','Lowest'],['Thấp vừa','Lower middle'],['Cao vừa','Upper middle'],['Cao nhất','Highest']],c=num(D.correlation,2).replace('-','\u2212');
+  $('#tq').textContent=t('Chia 908 khách thành bốn nhóm theo điểm tương tác thì điểm sức khỏe tài chính gần như bằng nhau. Hệ số tương quan Spearman là '+c+', rất gần 0.','Split 908 customers into four groups by engagement, and financial health is almost the same in each. The Spearman correlation is '+c+', very close to 0.');
+  $('#tu').replaceChildren(...Q.map((q,i)=>barRow(t('Tương tác '+names[i][0].toLowerCase()+' ('+num(q[1],1)+')',names[i][1]+' engagement ('+num(q[1],1)+')'),q[2],num(q[2],1),t(num(q[0])+' khách',num(q[0])+' customers'))));
+  $('#chi').replaceChildren(...D.spending.map((s,i)=>barRow(i?t('Tháng khỏe','Healthy months'):t('Tháng căng thẳng','Stressed months'),s[0],num(s[0],1)+'%',t(num(s[1])+' khách',num(s[1])+' customers'))));
+  $('#ba-nhom').replaceChildren(...table([t('Nhóm','Group'),t('Khách','Customers'),t('Giao dịch mỗi tháng','Transactions per month'),t('Chi không thiết yếu','Non-essential spending'),t('Điểm tương tác','Engagement'),t('Điểm sức khỏe','Health'),t('Từng căng thẳng','Ever stressed')],
+    D.segments.map((s,i)=>[pair(GROUPS[i+1]),num(s[0]),num(s[1]),num(s[2],1)+'%',num(s[3],1),num(s[4],1),t(num(s[5])+' khách ('+num(s[5]/s[0]*100,1)+'%)',num(s[5])+' customers ('+num(s[5]/s[0]*100,1)+'%)')])));
+}
+
+function language(l){
+  S.lang=l;document.documentElement.lang=l;
+  $$('[data-en]').forEach(e=>{if(e.dataset.vi===undefined)e.dataset.vi=e.textContent;e.textContent=l==='en'?e.dataset.en:e.dataset.vi});
+  $$('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  document.title=t('Bảng phân tích BI10, Team 4ward','BI10 dashboard, Team 4ward');
+  [['#nhom','Nhóm khách','Customer group'],['.months','Tháng','Month'],['#nguong','Ngưỡng tương tác cao','High-engagement threshold'],['details .scroll','Bảng số 12 tháng','12-month table'],['#h-nhom~.scroll','Bảng ba nhóm khách','Table of three customer groups']].forEach(([s,vi,en])=>$(s).setAttribute('aria-label',t(vi,en)));
+  group();tiles();chart(true);limit();fixed();
+}
+const asked=new URLSearchParams(location.search).get('lang');let saved=null;
+try{saved=localStorage.getItem('lang')}catch(e){}
+language((asked||saved)==='en'?'en':'vi');
+$('.lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;try{localStorage.setItem('lang',b.dataset.l)}catch(x){}
+  if(asked)history.replaceState(null,'',location.pathname+location.hash);language(b.dataset.l)});
+matchMedia('(max-width:560px)').addEventListener('change',()=>chart());
+})();
+</script>
+</body>
+</html>

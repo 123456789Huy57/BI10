@@ -4,9 +4,11 @@ Bài phân tích của Team 4ward cho vòng 1 BI10. Ngân hàng ITB trong đề 
 
 Dữ liệu là dữ liệu tổng hợp: 999 khách, 12 tháng năm 2025. Không có khách hàng thật.
 
+[Mở bảng phân tích tương tác](https://portfolio-nqh-alpha.vercel.app/demo/bi10), hoặc tải repo rồi mở `bang_phan_tich/index.html` bằng trình duyệt. Trang có bộ lọc theo tháng, theo nhóm khách và theo ngưỡng tương tác.
+
 ## Kết quả chính
 
-**Tương tác cao không có nghĩa là tài chính khỏe.** Tháng 12 có mức tương tác cao nhất năm (79,17) và sức khỏe tài chính thấp nhất năm (54,25).
+**Tương tác cao không có nghĩa là tài chính khỏe.** So 908 khách với nhau, điểm tương tác và điểm sức khỏe tài chính gần như không liên quan (Spearman -0,06). Tháng 12 có mức tương tác cao nhất năm (79,17) và sức khỏe tài chính thấp nhất năm (54,25).
 
 | Câu hỏi | Kết quả |
 |---|---|
@@ -47,7 +49,10 @@ Hai lỗi đã được phát hiện và sửa trong quá trình đó:
 |---|---|
 | `Task 1.py` đến `Task 5.py` | Mã phân tích của từng task |
 | `outputs/task1` đến `outputs/task5` | Báo cáo, bảng số và biểu đồ. Mở `task*_report.md` trước |
+| `so_lieu.py` | Đọc dữ liệu, ngưỡng và các phép tính dùng chung |
 | `kiem_tra_so_lieu.py` | Tính lại các số chính và so với báo cáo |
+| `dung_bang_phan_tich.py` | Dựng `bang_phan_tich/index.html` từ `mau.html`. Không dựng nếu số lệch với báo cáo |
+| `tests/` | Kiểm tra số trên bảng phân tích |
 | `data_dictionary.xlsx` | Mô tả các cột |
 
 ## Chạy lại
@@ -58,7 +63,10 @@ python kiem_tra_so_lieu.py
 python "Task 3.py"
 python "Task 4.py"
 python "Task 5.py"
+python dung_bang_phan_tich.py
 ```
+
+Kiểm tra: `pip install pytest`, rồi `python -m pytest -q`.
 
 ## Dữ liệu
 
@@ -67,7 +75,7 @@ python "Task 5.py"
 
 ## Điểm cần lưu ý
 
-`Task 2.py` trong repo tính "tương tác cao" theo phân vị 75 (81,4 điểm), còn báo cáo và Task 3, 4, 5 dùng ngưỡng 70. Ngưỡng 70 phủ 92,2% số tháng nên khá rộng. Số khách vừa căng thẳng vừa tương tác cao thay đổi theo ngưỡng:
+`Task 2.py` trong repo tính "tương tác cao" theo phân vị 75 (81,4 điểm), còn báo cáo và Task 3, 4, 5 dùng ngưỡng 70. Ngưỡng 70 phủ 92,2% số tháng nên khá rộng. Giữ ngưỡng nào là quyết định của nhóm. Số khách vừa căng thẳng vừa tương tác cao thay đổi theo ngưỡng:
 
 | Ngưỡng tương tác | Số tháng được tính là cao | Khách từng gặp | Lặp lại từ 2 tháng |
 |---:|---:|---:|---:|
@@ -75,3 +83,7 @@ python "Task 5.py"
 | 75 | 74,6% | 59 | 12 |
 | 80 | 35,1% | 45 | 6 |
 | 81,4 | 25,3% | 43 | 6 |
+
+## Thay đổi
+
+- 25/12/2026: thêm bảng phân tích tương tác và test. Phần này không có trong bài gốc và làm cùng AI. Kết quả và ngưỡng của nhóm giữ nguyên.
