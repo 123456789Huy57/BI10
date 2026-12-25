@@ -34,6 +34,21 @@ def build_checks(data: pd.DataFrame) -> list[Check]:
     ]
 
 
+def build_extra_checks(data: pd.DataFrame) -> list[Check]:
+    """Số bổ sung ngày 25/12/2026 để đọc kết quả cho đúng. Không có trong báo cáo của nhóm."""
+    panel = sl.balanced_panel(data)
+    customers = sl.customer_scores(panel)
+    low, high = sl.fisher_range(sl.spearman(customers), len(customers))
+    per_day = sl.monthly(data)["transactions"] / sl.days_in_months()
+    return [
+        ("Khoảng 95% của hệ số -0,06, đầu dưới", -0.12, low, 0.005),
+        ("Khoảng 95% của hệ số -0,06, đầu trên", 0.01, high, 0.005),
+        ("Khách từng có tháng căng thẳng", 69, sl.ever_stressed(panel), 0),
+        ("Tỷ lệ chi trên thu nhập và điểm sức khỏe, theo khách từng tháng", -0.95, sl.spend_income_link(data), 0.005),
+        ("Giao dịch mỗi ngày, T12 so với T2 (%)", 159.5, (per_day[12] / per_day[2] - 1) * 100, 0.05),
+    ]
+
+
 def matches(check: Check) -> bool:
     _, reported, actual, tolerance = check
     return abs(actual - reported) <= tolerance + 1e-9
@@ -41,10 +56,12 @@ def matches(check: Check) -> bool:
 
 def main() -> None:
     data = sl.load()
-    checks = build_checks(data)
-    for check in checks:
-        name, reported, actual, _ = check
-        print(f"{'KHỚP' if matches(check) else 'LỆCH':5} {name}: báo cáo {reported}, tính lại {actual:.2f}")
+    checks, extra = build_checks(data), build_extra_checks(data)
+    for title, source, group in (("Số trong báo cáo của nhóm", "báo cáo", checks), ("\nSố bổ sung, không có trong báo cáo", "đang ghi", extra)):
+        print(title)
+        for check in group:
+            name, stated, actual, _ = check
+            print(f"  {'KHỚP' if matches(check) else 'LỆCH':5} {name}: {source} {stated}, tính lại {actual:.2f}")
 
     panel = sl.balanced_panel(data)
     print("\nĐổi ngưỡng tương tác cao (giữ sức khỏe < 40):")
@@ -52,7 +69,7 @@ def main() -> None:
         joint = sl.joint_months(panel, threshold)
         share = (panel["engagement_score"] >= threshold).mean()
         print(f"  >= {threshold:.1f}: phủ {share:.1%} số tháng, {(joint >= 1).sum()} khách, {(joint >= 2).sum()} lặp lại")
-    raise SystemExit(0 if all(map(matches, checks)) else 1)
+    raise SystemExit(0 if all(map(matches, checks + extra)) else 1)
 
 
 if __name__ == "__main__":

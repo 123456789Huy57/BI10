@@ -123,12 +123,14 @@ footer a{min-height:44px;display:inline-flex;align-items:center}footer :focus-vi
 <div class="area"><div class="pick"></div><div id="ticks"></div><svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path stroke="#2563EB"/><path stroke="#C2415B"/></svg><div class="months" role="group" aria-label="Tháng"></div><div class="tip" aria-hidden="true"></div></div>
 </figure>
 <div class="legend"><span><i class="key" style="--c:var(--eng)"></i><span data-en="Engagement score">Điểm tương tác</span></span><span><i class="key" style="--c:var(--hea)"></i><span data-en="Financial health score">Điểm sức khỏe tài chính</span></span></div>
+<p class="lead" id="lien-quan" style="font-size:16px"></p>
 <details><summary data-en="Show the 12-month table">Xem bảng số 12 tháng</summary><div class="scroll" tabindex="0" role="region" aria-label="Bảng số 12 tháng"><table id="bang"></table></div></details>
 </section>
 
 <section class="two" aria-labelledby="h-diem">
 <div><h2 id="h-diem" data-en="Engagement and financial health, customer by customer">Tương tác và sức khỏe tài chính của từng khách</h2>
 <p class="lead" id="tq"></p>
+<p class="note" id="khoang" style="margin-top:12px"></p>
 <p class="note" style="margin-top:12px" data-en="One row per customer: the average of their scores over the year. Within a month, more engaged customers tend to score lower on health, so engagement is no sign of good health.">Mỗi khách tính một dòng, là điểm trung bình cả năm. Nếu xét trong cùng một tháng, khách tương tác nhiều hơn còn có xu hướng có điểm sức khỏe thấp hơn. Vì vậy không thể nhìn mức tương tác để đoán tài chính khỏe.</p></div>
 <div><h3 data-en="Average financial health score, by engagement (score in brackets)">Điểm sức khỏe tài chính trung bình, theo mức tương tác (điểm trong ngoặc)</h3><ul class="rows" id="tu"></ul></div>
 </section>
@@ -166,14 +168,14 @@ footer a{min-height:44px;display:inline-flex;align-items:center}footer :focus-vi
 <h2 id="h-gh" data-en="Limits">Giới hạn</h2>
 <ul class="lim">
 <li data-en="These are associations, not causes.">Đây là mối liên hệ, chưa phải nguyên nhân.</li>
-<li data-en="The brief does not say how the two scores are calculated.">Đề bài không cho biết hai điểm được tính thế nào.</li>
+<li data-en="The brief does not say how the two scores are calculated. The health score closely follows the share of income spent, so it is not independent evidence about spending.">Đề bài không cho biết hai điểm được tính thế nào. Điểm sức khỏe đi rất sát tỷ lệ chi trên thu nhập, nên không coi điểm này là bằng chứng độc lập về chi tiêu.</li>
 <li data-en="These scores must not be used to approve, refuse or limit credit.">Không dùng các điểm này để duyệt, từ chối hay giới hạn tín dụng.</li>
 <li data-en="This page holds only totals and averages, with no row for any single customer.">Trang này chỉ chứa số tổng và trung bình, không có dòng nào của từng khách.</li>
 </ul>
 </section>
 </main>
 <footer><a href="https://github.com/123456789Huy57/BI10" data-en="Repo, data and code">Repo, dữ liệu và mã nguồn</a><a href="https://github.com/123456789Huy57/BI10/blob/main/AGENT_HANDOFF_BI10_TEAM4WARD.md" data-en="AI handoff file">File bàn giao cho AI</a></footer>
-<script type="application/json" id="data">{"months":[[[916,104727,185570,76.58,71.72],[919,97657,174365,76.17,73.63],[920,143789,254750,77.51,67.28],[919,134970,236321,77.27,68.7],[917,146875,257623,78.2,66.93],[911,173869,305573,78.6,63.3],[913,172444,299556,78.36,63.79],[911,176118,304519,78.74,63.3],[919,140185,246521,77.67,67.74],[917,138106,243006,77.71,68.18],[912,143056,248796,77.87,67.53],[918,280598,488033,79.17,54.25]],[[339,20696,35957,72.48,72.19],[339,19333,33493,72.31,73.95],[339,28317,48890,74.75,67.72],[339,26620,45970,74.33,68.91],[339,29053,50051,75.48,67.41],[339,34451,58378,76.05,64.07],[339,34148,59119,75.88,64.13],[339,35271,59791,75.92,63.72],[339,28112,49077,74.54,67.89],[339,27268,47594,74.51,68.58],[339,28291,48928,74.88,68.01],[339,55669,92848,78.15,54.57]],[[193,27622,61680,79.67,72.38],[193,25601,57392,79.74,74.11],[193,37732,85779,80.5,67.43],[193,35549,79131,80.22,69.08],[193,38536,85155,80.73,67.55],[193,45589,101519,81.06,63.72],[193,44926,98763,80.91,64.42],[193,45631,100251,81.18,64.29],[193,36507,80748,80.49,68.27],[193,36224,80739,80.61,68.88],[193,37832,83878,81.13,67.46],[193,73556,162360,81.38,55.19]],[[376,56344,87134,79.28,71.07],[376,52608,81826,78.6,73.27],[376,77615,118289,79.35,66.77],[376,72709,109904,79.26,68.37],[376,79203,121134,80.07,66.29],[376,93795,145128,79.88,62.38],[376,93330,141147,79.82,63.15],[376,95182,143930,80.26,62.42],[376,75452,114715,79.89,67.42],[376,74540,113464,79.72,67.52],[376,76901,115543,79.16,67.17],[376,151277,231168,79.88,53.21]]],"thresholds":[{"value":70,"coverage":92.2,"ever":64,"repeat":14,"groups":[[41,10],[5,0],[18,4]]},{"value":75,"coverage":74.6,"ever":59,"repeat":12,"groups":[[38,8],[5,0],[16,4]]},{"value":80,"coverage":35.1,"ever":45,"repeat":6,"groups":[[34,5],[4,0],[7,1]]},{"value":81.4,"coverage":25.3,"ever":43,"repeat":6,"groups":[[32,5],[4,0],[7,1]]}],"quartiles":[[228,73.7,66.6],[227,77.6,66.4],[226,79.3,66.3],[227,81.7,66.2]],"correlation":-0.06,"spending":[[72.0,70],[38.9,303]],"segments":[[339,90,49.6,74.9,66.8,45],[193,210,59.6,80.6,66.9,5],[376,221,49.4,79.6,65.8,19]]}</script>
+<script type="application/json" id="data">{"days":[31,28,31,30,31,30,31,31,30,31,30,31],"months":[[[916,104727,185570,76.58,71.72],[919,97657,174365,76.17,73.63],[920,143789,254750,77.51,67.28],[919,134970,236321,77.27,68.7],[917,146875,257623,78.2,66.93],[911,173869,305573,78.6,63.3],[913,172444,299556,78.36,63.79],[911,176118,304519,78.74,63.3],[919,140185,246521,77.67,67.74],[917,138106,243006,77.71,68.18],[912,143056,248796,77.87,67.53],[918,280598,488033,79.17,54.25]],[[339,20696,35957,72.48,72.19],[339,19333,33493,72.31,73.95],[339,28317,48890,74.75,67.72],[339,26620,45970,74.33,68.91],[339,29053,50051,75.48,67.41],[339,34451,58378,76.05,64.07],[339,34148,59119,75.88,64.13],[339,35271,59791,75.92,63.72],[339,28112,49077,74.54,67.89],[339,27268,47594,74.51,68.58],[339,28291,48928,74.88,68.01],[339,55669,92848,78.15,54.57]],[[193,27622,61680,79.67,72.38],[193,25601,57392,79.74,74.11],[193,37732,85779,80.5,67.43],[193,35549,79131,80.22,69.08],[193,38536,85155,80.73,67.55],[193,45589,101519,81.06,63.72],[193,44926,98763,80.91,64.42],[193,45631,100251,81.18,64.29],[193,36507,80748,80.49,68.27],[193,36224,80739,80.61,68.88],[193,37832,83878,81.13,67.46],[193,73556,162360,81.38,55.19]],[[376,56344,87134,79.28,71.07],[376,52608,81826,78.6,73.27],[376,77615,118289,79.35,66.77],[376,72709,109904,79.26,68.37],[376,79203,121134,80.07,66.29],[376,93795,145128,79.88,62.38],[376,93330,141147,79.82,63.15],[376,95182,143930,80.26,62.42],[376,75452,114715,79.89,67.42],[376,74540,113464,79.72,67.52],[376,76901,115543,79.16,67.17],[376,151277,231168,79.88,53.21]]],"thresholds":[{"value":70,"coverage":92.2,"ever":64,"repeat":14,"groups":[[41,10],[5,0],[18,4]]},{"value":75,"coverage":74.6,"ever":59,"repeat":12,"groups":[[38,8],[5,0],[16,4]]},{"value":80,"coverage":35.1,"ever":45,"repeat":6,"groups":[[34,5],[4,0],[7,1]]},{"value":81.4,"coverage":25.3,"ever":43,"repeat":6,"groups":[[32,5],[4,0],[7,1]]}],"quartiles":[[228,73.7,66.6],[227,77.6,66.4],[226,79.3,66.3],[227,81.7,66.2]],"correlation":-0.06,"correlationRange":[-0.12,0.01],"everStressed":69,"spendIncome":-0.95,"spending":[[72.0,70],[38.9,303]],"segments":[[339,90,49.6,74.9,66.8,45],[193,210,59.6,80.6,66.9,5],[376,221,49.4,79.6,65.8,19]]}</script>
 <script>
 (function(){
 'use strict';
@@ -247,8 +249,8 @@ function chart(fresh){
   const add=(css,label,base)=>{const d=el('div',undefined,'tick'+(base?' base':''));d.style.top=css;d.append(el('span',label));ticks.append(d)};
   for(let v=0;v<=top+1e-9;v+=step)add('calc(32px + var(--bar) * '+(1-v/top)+')',num(v),v===0);
   [40,50,60,70,80,90].forEach(v=>add('calc(32px + var(--bar) + var(--gap) + var(--line) * '+y(v)+')',num(v),v===40));
-  $('#bang').replaceChildren(...table([t('Tháng','Month'),t('Khách','Customers'),t('Giao dịch','Transactions'),t('Chi tiêu (tỷ đồng)','Spending (billion VND)'),t('Tương tác','Engagement'),t('Sức khỏe','Health')],
-    rows.map((r,m)=>[monthName(m),num(r[0]),num(r[1]),num(r[2]/1000,1),num(r[3],2),num(r[4],2)])));
+  $('#bang').replaceChildren(...table([t('Tháng','Month'),t('Khách','Customers'),t('Giao dịch','Transactions'),t('Giao dịch mỗi ngày','Transactions per day'),t('Chi tiêu (tỷ đồng)','Spending (billion VND)'),t('Tương tác','Engagement'),t('Sức khỏe','Health')],
+    rows.map((r,m)=>[monthName(m),num(r[0]),num(r[1]),num(r[1]/D.days[m]),num(r[2]/1000,1),num(r[3],2),num(r[4],2)])));
 }
 
 const tip=$('.tip');
@@ -288,7 +290,8 @@ function limit(){
   chips($('#nguong'),T.map(r=>t('Từ ','From ')+num(r.value,dec(r.value))),S.limit,i=>{S.limit=i;limit()});
   const why=S.limit===0?t('Đây là ngưỡng trong báo cáo của nhóm. Ngưỡng này khá rộng: ','This is the threshold in the team’s report. It is quite broad: ')
     :S.limit===T.length-1?t('Đây là phân vị 75, đang dùng trong mã của Task 2: ','This is the 75th percentile, used in the code of Task 2: '):t('Mức ở giữa, để tham khảo: ','A level in between, for reference: ');
-  $('#nguong-ghi').textContent=why+t(num(x.coverage,1)+'% số tháng được tính là tương tác cao.',num(x.coverage,1)+'% of customer-months count as highly engaged.');
+  $('#nguong-ghi').textContent=why+t(num(x.coverage,1)+'% số tháng được tính là tương tác cao.',num(x.coverage,1)+'% of customer-months count as highly engaged.')
+    +t(' Trong '+D.everStressed+' khách từng có tháng căng thẳng, '+x.ever+' người tương tác cao đúng vào tháng đó.',' Of the '+D.everStressed+' customers who ever had a stressed month, '+x.ever+' were highly engaged in that same month.');
   const box=$('#dem');box.textContent='';
   [[x.ever,t('khách từng gặp','customers ever affected')],[x.repeat,t('lặp lại từ 2 tháng','in 2 months or more')],[x.ever-x.repeat,t('chỉ 1 tháng','in one month only')]].forEach(([v,l])=>{const d=el('div');d.append(el('dt',l),el('dd',num(v)));box.append(d)});
   updateRows($('#theo-nhom'),x.groups.map(([ever,rep],i)=>barRow(pair(GROUPS[i+1]),rep/max*100,t(ever+' khách',ever+' customers'),t(rep+' lặp lại',rep+' repeated'),ever/max*100)));
@@ -297,6 +300,9 @@ function limit(){
 function fixed(){
   const Q=D.quartiles,names=[['Thấp nhất','Lowest'],['Thấp vừa','Lower middle'],['Cao vừa','Upper middle'],['Cao nhất','Highest']],c=num(D.correlation,2).replace('-','\u2212');
   $('#tq').textContent=t('Chia 908 khách thành bốn nhóm theo điểm tương tác thì điểm sức khỏe tài chính gần như bằng nhau. Hệ số tương quan Spearman là '+c+', rất gần 0.','Split 908 customers into four groups by engagement, and financial health is almost the same in each. The Spearman correlation is '+c+', very close to 0.');
+  const minus=(x,d)=>num(x,d).replace('-','\u2212'),[low,high]=D.correlationRange,link=minus(D.spendIncome,2);
+  $('#khoang').textContent=t('Khoảng 95% của hệ số này là từ '+minus(low,2)+' đến '+minus(high,2)+', tính bằng phép đổi Fisher z trên 908 khách.','The 95% range of this coefficient is '+minus(low,2)+' to '+minus(high,2)+', using the Fisher z transform on 908 customers.');
+  $('#lien-quan').textContent=t('Điểm sức khỏe tài chính đi rất sát tỷ lệ chi trên thu nhập (Spearman '+link+', theo từng khách từng tháng). Vì vậy điểm thấp ở tháng 12 chủ yếu cho thấy khách chi nhiều hơn so với thu nhập, không phải một tín hiệu riêng.','The health score closely follows the share of income spent (Spearman '+link+', per customer per month). So the low score in December mostly shows that customers spent more of their income. It is not a separate signal.');
   $('#tu').replaceChildren(...Q.map((q,i)=>barRow(t('Tương tác '+names[i][0].toLowerCase()+' ('+num(q[1],1)+')',names[i][1]+' engagement ('+num(q[1],1)+')'),q[2],num(q[2],1),t(num(q[0])+' khách',num(q[0])+' customers'))));
   $('#chi').replaceChildren(...D.spending.map((s,i)=>barRow(i?t('Tháng khỏe','Healthy months'):t('Tháng căng thẳng','Stressed months'),s[0],num(s[0],1)+'%',t(num(s[1])+' khách',num(s[1])+' customers'))));
   $('#ba-nhom').replaceChildren(...table([t('Nhóm','Group'),t('Khách','Customers'),t('Khách từng căng thẳng','Ever stressed'),t('Giao dịch mỗi tháng','Transactions per month'),t('Chi không thiết yếu','Non-essential spending'),t('Điểm tương tác','Engagement'),t('Điểm sức khỏe','Health')],

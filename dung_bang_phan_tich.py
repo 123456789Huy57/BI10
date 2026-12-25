@@ -14,7 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 import so_lieu as sl
-from kiem_tra_so_lieu import build_checks, matches
+from kiem_tra_so_lieu import build_checks, build_extra_checks, matches
 
 TEMPLATE = sl.ROOT / "bang_phan_tich" / "mau.html"
 OUTPUT = sl.ROOT / "bang_phan_tich" / "index.html"
@@ -90,11 +90,17 @@ def build_payload(data: pd.DataFrame) -> dict:
     group = panel["consumer_id"].map(segment)
     health = data["financial_health_score"]
     stressed, healthy = health < sl.STRESSED, health >= sl.HEALTHY
+    customers = sl.customer_scores(panel)
+    correlation = sl.spearman(customers)
     return {
+        "days": sl.days_in_months(),
         "months": [month_rows(data)] + [month_rows(panel[group == name]) for name in SEGMENTS],
         "thresholds": threshold_rows(panel, segment),
         "quartiles": quartile_rows(panel),
-        "correlation": round(sl.spearman(sl.customer_scores(panel)), 2),
+        "correlation": round(correlation, 2),
+        "correlationRange": [round(end, 2) for end in sl.fisher_range(correlation, len(customers))],
+        "everStressed": sl.ever_stressed(panel),
+        "spendIncome": round(sl.spend_income_link(data), 2),
         "spending": [
             [round(sl.discretionary_share(data, rows) * 100, 1), int(data[rows]["consumer_id"].nunique())]
             for rows in (stressed, healthy)
@@ -125,9 +131,9 @@ def main() -> None:
     args = parser.parse_args()
 
     data = sl.load()
-    wrong = [check[0] for check in build_checks(data) if not matches(check)]
+    wrong = [check[0] for check in build_checks(data) + build_extra_checks(data) if not matches(check)]
     if wrong:
-        raise SystemExit("Không dựng vì số lệch với báo cáo: " + "; ".join(wrong))
+        raise SystemExit("Không dựng vì số không khớp: " + "; ".join(wrong))
     page = render(build_payload(data), args.portfolio)
     if args.check:
         if not args.out.exists() or args.out.read_text(encoding="utf-8") != page:

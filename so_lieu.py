@@ -4,6 +4,8 @@
 báo cáo và số trên bảng phân tích không thể lệch nhau.
 """
 
+import calendar
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -72,3 +74,23 @@ def customer_scores(panel: pd.DataFrame) -> pd.DataFrame:
 def spearman(table: pd.DataFrame) -> float:
     ranks = table.rank()
     return ranks.iloc[:, 0].corr(ranks.iloc[:, 1])
+
+
+def fisher_range(correlation: float, customers: int) -> tuple[float, float]:
+    """Khoảng 95% của hệ số tương quan, đổi qua thang Fisher z."""
+    center, margin = math.atanh(correlation), 1.96 / math.sqrt(customers - 3)
+    return math.tanh(center - margin), math.tanh(center + margin)
+
+
+def ever_stressed(panel: pd.DataFrame) -> int:
+    """Số khách có ít nhất một tháng căng thẳng, không xét tương tác."""
+    return int((panel.groupby("consumer_id")["financial_health_score"].min() < STRESSED).sum())
+
+
+def spend_income_link(data: pd.DataFrame) -> float:
+    """Spearman giữa tỷ lệ chi trên thu nhập và điểm sức khỏe, mỗi dòng là một khách trong một tháng."""
+    return spearman(data[["spend_to_income_ratio", "financial_health_score"]])
+
+
+def days_in_months(year: int = 2025) -> list[int]:
+    return [calendar.monthrange(year, month)[1] for month in range(1, 13)]

@@ -123,12 +123,14 @@ footer a{min-height:44px;display:inline-flex;align-items:center}footer :focus-vi
 <div class="area"><div class="pick"></div><div id="ticks"></div><svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path stroke="#2563EB"/><path stroke="#C2415B"/></svg><div class="months" role="group" aria-label="Tháng"></div><div class="tip" aria-hidden="true"></div></div>
 </figure>
 <div class="legend"><span><i class="key" style="--c:var(--eng)"></i><span data-en="Engagement score">Điểm tương tác</span></span><span><i class="key" style="--c:var(--hea)"></i><span data-en="Financial health score">Điểm sức khỏe tài chính</span></span></div>
+<p class="lead" id="lien-quan" style="font-size:16px"></p>
 <details><summary data-en="Show the 12-month table">Xem bảng số 12 tháng</summary><div class="scroll" tabindex="0" role="region" aria-label="Bảng số 12 tháng"><table id="bang"></table></div></details>
 </section>
 
 <section class="two" aria-labelledby="h-diem">
 <div><h2 id="h-diem" data-en="Engagement and financial health, customer by customer">Tương tác và sức khỏe tài chính của từng khách</h2>
 <p class="lead" id="tq"></p>
+<p class="note" id="khoang" style="margin-top:12px"></p>
 <p class="note" style="margin-top:12px" data-en="One row per customer: the average of their scores over the year. Within a month, more engaged customers tend to score lower on health, so engagement is no sign of good health.">Mỗi khách tính một dòng, là điểm trung bình cả năm. Nếu xét trong cùng một tháng, khách tương tác nhiều hơn còn có xu hướng có điểm sức khỏe thấp hơn. Vì vậy không thể nhìn mức tương tác để đoán tài chính khỏe.</p></div>
 <div><h3 data-en="Average financial health score, by engagement (score in brackets)">Điểm sức khỏe tài chính trung bình, theo mức tương tác (điểm trong ngoặc)</h3><ul class="rows" id="tu"></ul></div>
 </section>
@@ -166,7 +168,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center}footer :focus-vi
 <h2 id="h-gh" data-en="Limits">Giới hạn</h2>
 <ul class="lim">
 <li data-en="These are associations, not causes.">Đây là mối liên hệ, chưa phải nguyên nhân.</li>
-<li data-en="The brief does not say how the two scores are calculated.">Đề bài không cho biết hai điểm được tính thế nào.</li>
+<li data-en="The brief does not say how the two scores are calculated. The health score closely follows the share of income spent, so it is not independent evidence about spending.">Đề bài không cho biết hai điểm được tính thế nào. Điểm sức khỏe đi rất sát tỷ lệ chi trên thu nhập, nên không coi điểm này là bằng chứng độc lập về chi tiêu.</li>
 <li data-en="These scores must not be used to approve, refuse or limit credit.">Không dùng các điểm này để duyệt, từ chối hay giới hạn tín dụng.</li>
 <li data-en="This page holds only totals and averages, with no row for any single customer.">Trang này chỉ chứa số tổng và trung bình, không có dòng nào của từng khách.</li>
 </ul>
@@ -247,8 +249,8 @@ function chart(fresh){
   const add=(css,label,base)=>{const d=el('div',undefined,'tick'+(base?' base':''));d.style.top=css;d.append(el('span',label));ticks.append(d)};
   for(let v=0;v<=top+1e-9;v+=step)add('calc(32px + var(--bar) * '+(1-v/top)+')',num(v),v===0);
   [40,50,60,70,80,90].forEach(v=>add('calc(32px + var(--bar) + var(--gap) + var(--line) * '+y(v)+')',num(v),v===40));
-  $('#bang').replaceChildren(...table([t('Tháng','Month'),t('Khách','Customers'),t('Giao dịch','Transactions'),t('Chi tiêu (tỷ đồng)','Spending (billion VND)'),t('Tương tác','Engagement'),t('Sức khỏe','Health')],
-    rows.map((r,m)=>[monthName(m),num(r[0]),num(r[1]),num(r[2]/1000,1),num(r[3],2),num(r[4],2)])));
+  $('#bang').replaceChildren(...table([t('Tháng','Month'),t('Khách','Customers'),t('Giao dịch','Transactions'),t('Giao dịch mỗi ngày','Transactions per day'),t('Chi tiêu (tỷ đồng)','Spending (billion VND)'),t('Tương tác','Engagement'),t('Sức khỏe','Health')],
+    rows.map((r,m)=>[monthName(m),num(r[0]),num(r[1]),num(r[1]/D.days[m]),num(r[2]/1000,1),num(r[3],2),num(r[4],2)])));
 }
 
 const tip=$('.tip');
@@ -288,7 +290,8 @@ function limit(){
   chips($('#nguong'),T.map(r=>t('Từ ','From ')+num(r.value,dec(r.value))),S.limit,i=>{S.limit=i;limit()});
   const why=S.limit===0?t('Đây là ngưỡng trong báo cáo của nhóm. Ngưỡng này khá rộng: ','This is the threshold in the team’s report. It is quite broad: ')
     :S.limit===T.length-1?t('Đây là phân vị 75, đang dùng trong mã của Task 2: ','This is the 75th percentile, used in the code of Task 2: '):t('Mức ở giữa, để tham khảo: ','A level in between, for reference: ');
-  $('#nguong-ghi').textContent=why+t(num(x.coverage,1)+'% số tháng được tính là tương tác cao.',num(x.coverage,1)+'% of customer-months count as highly engaged.');
+  $('#nguong-ghi').textContent=why+t(num(x.coverage,1)+'% số tháng được tính là tương tác cao.',num(x.coverage,1)+'% of customer-months count as highly engaged.')
+    +t(' Trong '+D.everStressed+' khách từng có tháng căng thẳng, '+x.ever+' người tương tác cao đúng vào tháng đó.',' Of the '+D.everStressed+' customers who ever had a stressed month, '+x.ever+' were highly engaged in that same month.');
   const box=$('#dem');box.textContent='';
   [[x.ever,t('khách từng gặp','customers ever affected')],[x.repeat,t('lặp lại từ 2 tháng','in 2 months or more')],[x.ever-x.repeat,t('chỉ 1 tháng','in one month only')]].forEach(([v,l])=>{const d=el('div');d.append(el('dt',l),el('dd',num(v)));box.append(d)});
   updateRows($('#theo-nhom'),x.groups.map(([ever,rep],i)=>barRow(pair(GROUPS[i+1]),rep/max*100,t(ever+' khách',ever+' customers'),t(rep+' lặp lại',rep+' repeated'),ever/max*100)));
@@ -297,6 +300,9 @@ function limit(){
 function fixed(){
   const Q=D.quartiles,names=[['Thấp nhất','Lowest'],['Thấp vừa','Lower middle'],['Cao vừa','Upper middle'],['Cao nhất','Highest']],c=num(D.correlation,2).replace('-','\u2212');
   $('#tq').textContent=t('Chia 908 khách thành bốn nhóm theo điểm tương tác thì điểm sức khỏe tài chính gần như bằng nhau. Hệ số tương quan Spearman là '+c+', rất gần 0.','Split 908 customers into four groups by engagement, and financial health is almost the same in each. The Spearman correlation is '+c+', very close to 0.');
+  const minus=(x,d)=>num(x,d).replace('-','\u2212'),[low,high]=D.correlationRange,link=minus(D.spendIncome,2);
+  $('#khoang').textContent=t('Khoảng 95% của hệ số này là từ '+minus(low,2)+' đến '+minus(high,2)+', tính bằng phép đổi Fisher z trên 908 khách.','The 95% range of this coefficient is '+minus(low,2)+' to '+minus(high,2)+', using the Fisher z transform on 908 customers.');
+  $('#lien-quan').textContent=t('Điểm sức khỏe tài chính đi rất sát tỷ lệ chi trên thu nhập (Spearman '+link+', theo từng khách từng tháng). Vì vậy điểm thấp ở tháng 12 chủ yếu cho thấy khách chi nhiều hơn so với thu nhập, không phải một tín hiệu riêng.','The health score closely follows the share of income spent (Spearman '+link+', per customer per month). So the low score in December mostly shows that customers spent more of their income. It is not a separate signal.');
   $('#tu').replaceChildren(...Q.map((q,i)=>barRow(t('Tương tác '+names[i][0].toLowerCase()+' ('+num(q[1],1)+')',names[i][1]+' engagement ('+num(q[1],1)+')'),q[2],num(q[2],1),t(num(q[0])+' khách',num(q[0])+' customers'))));
   $('#chi').replaceChildren(...D.spending.map((s,i)=>barRow(i?t('Tháng khỏe','Healthy months'):t('Tháng căng thẳng','Stressed months'),s[0],num(s[0],1)+'%',t(num(s[1])+' khách',num(s[1])+' customers'))));
   $('#ba-nhom').replaceChildren(...table([t('Nhóm','Group'),t('Khách','Customers'),t('Khách từng căng thẳng','Ever stressed'),t('Giao dịch mỗi tháng','Transactions per month'),t('Chi không thiết yếu','Non-essential spending'),t('Điểm tương tác','Engagement'),t('Điểm sức khỏe','Health')],

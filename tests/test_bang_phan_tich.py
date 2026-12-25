@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import dung_bang_phan_tich as page
 import so_lieu as sl
-from kiem_tra_so_lieu import build_checks, matches
+from kiem_tra_so_lieu import build_checks, build_extra_checks, matches
 
 
 @pytest.fixture(scope="module")
@@ -27,6 +27,19 @@ def payload(data):
 
 def test_reported_numbers_still_hold(data):
     assert [check[0] for check in build_checks(data) if not matches(check)] == []
+
+
+def test_extra_numbers_are_kept_apart_from_the_report(data):
+    assert [check[0] for check in build_extra_checks(data) if not matches(check)] == []
+    assert len(build_checks(data)) == 14
+    assert not {check[0] for check in build_checks(data)} & {check[0] for check in build_extra_checks(data)}
+
+
+def test_extra_numbers_on_the_page(data, payload):
+    assert payload["correlation"] == -0.06 and payload["correlationRange"] == [-0.12, 0.01]
+    assert payload["spendIncome"] == -0.95 and len(data) == 10992
+    assert (payload["everStressed"], payload["thresholds"][0]["ever"]) == (69, 64)
+    assert payload["days"] == [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 
 def test_committed_page_is_up_to_date(payload):
