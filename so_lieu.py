@@ -18,6 +18,7 @@ TIERS_FILE = ROOT / "outputs" / "task5" / "task5_customer_tiers.csv"
 STRESSED, HEALTHY = 40, 80
 HIGH_ENGAGEMENT = 70
 MIN_MONTHS = 10
+SCORES = ["engagement_score", "financial_health_score"]
 
 
 def load() -> pd.DataFrame:
@@ -68,12 +69,44 @@ def engagement_thresholds(panel: pd.DataFrame) -> list[float]:
 
 def customer_scores(panel: pd.DataFrame) -> pd.DataFrame:
     """Mỗi khách một dòng: hai điểm trung bình cả năm."""
-    return panel.groupby("consumer_id")[["engagement_score", "financial_health_score"]].mean()
+    return panel.groupby("consumer_id")[SCORES].mean()
 
 
 def spearman(table: pd.DataFrame) -> float:
     ranks = table.rank()
     return ranks.iloc[:, 0].corr(ranks.iloc[:, 1])
+
+
+def monthly_correlations(panel: pd.DataFrame) -> list[float]:
+    """Spearman giữa hai điểm, tính riêng trong từng tháng."""
+    return [spearman(month[SCORES]) for _, month in panel.groupby("month")]
+
+
+def around_own_mean(panel: pd.DataFrame, columns: list[str] = SCORES) -> pd.DataFrame:
+    """Mỗi tháng của khách lệch bao nhiêu so với trung bình của chính khách đó."""
+    return panel[columns] - panel.groupby("consumer_id")[columns].transform("mean")
+
+
+def partial_spearman(table: pd.DataFrame) -> float:
+    """Tương quan hạng của hai cột đầu khi giữ nguyên cột thứ ba."""
+    r = table.rank().corr().to_numpy()
+    return (r[0, 1] - r[0, 2] * r[1, 2]) / math.sqrt((1 - r[0, 2] ** 2) * (1 - r[1, 2] ** 2))
+
+
+def within_customer(panel: pd.DataFrame) -> dict[str, float]:
+    """Trong cùng một khách, tháng tương tác cao hơn có đi kèm sức khỏe thấp hơn không."""
+    own = around_own_mean(panel)
+    above = own["engagement_score"] > 0
+    means = panel["financial_health_score"].groupby([panel["consumer_id"], above]).mean().unstack()
+    return {
+        "all": spearman(own),
+        "without_december": spearman(around_own_mean(panel[panel["month"] != 12])),
+        "without_month_level": spearman(own - own.groupby(panel["month"]).transform("mean")),
+        "same_spend_income": partial_spearman(around_own_mean(panel, [*SCORES, "spend_to_income_ratio"])),
+        "health_above": means[True].mean(),
+        "health_below": means[False].mean(),
+        "customers_lower": (means[True] < means[False]).mean() * 100,
+    }
 
 
 def fisher_range(correlation: float, customers: int) -> tuple[float, float]:

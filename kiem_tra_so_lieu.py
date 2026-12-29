@@ -35,10 +35,11 @@ def build_checks(data: pd.DataFrame) -> list[Check]:
 
 
 def build_extra_checks(data: pd.DataFrame) -> list[Check]:
-    """Số bổ sung ngày 25/12/2026 để đọc kết quả cho đúng. Không có trong báo cáo của nhóm."""
+    """Số bổ sung ngày 25 và 29/12/2026 để đọc kết quả cho đúng. Không có trong báo cáo của nhóm."""
     panel = sl.balanced_panel(data)
     customers = sl.customer_scores(panel)
     low, high = sl.fisher_range(sl.spearman(customers), len(customers))
+    months, within = sl.monthly_correlations(panel), sl.within_customer(panel)
     per_day = sl.monthly(data)["transactions"] / sl.days_in_months()
     return [
         ("Khoảng 95% của hệ số -0,06, đầu dưới", -0.12, low, 0.005),
@@ -46,6 +47,15 @@ def build_extra_checks(data: pd.DataFrame) -> list[Check]:
         ("Khách từng có tháng căng thẳng", 69, sl.ever_stressed(panel), 0),
         ("Tỷ lệ chi trên thu nhập và điểm sức khỏe, theo khách từng tháng", -0.95, sl.spend_income_link(data), 0.005),
         ("Giao dịch mỗi ngày, T12 so với T2 (%)", 159.5, (per_day[12] / per_day[2] - 1) * 100, 0.05),
+        ("Tương quan trong từng tháng, thấp nhất", -0.38, min(months), 0.005),
+        ("Tương quan trong từng tháng, cao nhất", -0.22, max(months), 0.005),
+        ("Tương quan trong cùng một khách", -0.38, within["all"], 0.005),
+        ("Trong cùng một khách, bỏ tháng 12", -0.38, within["without_december"], 0.005),
+        ("Trong cùng một khách, trừ mức chung của từng tháng", -0.33, within["without_month_level"], 0.005),
+        ("Trong cùng một khách, giữ nguyên tỷ lệ chi trên thu nhập", -0.17, within["same_spend_income"], 0.005),
+        ("Sức khỏe ở tháng tương tác trên mức quen của khách", 63.5, within["health_above"], 0.05),
+        ("Sức khỏe ở tháng tương tác dưới mức quen của khách", 68.6, within["health_below"], 0.05),
+        ("Số khách có sức khỏe thấp hơn ở tháng tương tác trên mức quen (%)", 84, within["customers_lower"], 0.5),
     ]
 
 

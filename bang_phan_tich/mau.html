@@ -79,7 +79,7 @@ details{margin-top:18px}summary{cursor:pointer;min-height:44px;display:inline-fl
 table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
 th,td{padding:11px 16px 11px 0;border-top:1px solid var(--rule);text-align:right;vertical-align:top;line-height:1.4}
 th:first-child,td:first-child{text-align:left}th:last-child,td:last-child{padding-right:0}
-#ba-nhom th:first-child{min-width:8.5em}
+#ba-nhom th:first-child{min-width:8.5em}#cach td{white-space:nowrap}
 thead th{border-top:0;font-size:15px;font-weight:400;color:var(--mute);vertical-align:bottom}
 .txt td{text-align:left}.txt th{text-align:left}
 .rows li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 7.5em;gap:4px 18px;align-items:center;padding:13px 0;border-top:1px solid var(--rule);line-height:1.35}
@@ -107,7 +107,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center}footer :focus-vi
 <main>
 <div class="top">
 <h1 data-en="Are customers who engage a lot with the bank also financially healthy?">Khách tương tác nhiều với ngân hàng có phải là khách có tài chính khỏe không?</h1>
-<p data-en="Not necessarily. Across customers, the two scores are almost unrelated. In December, engagement was the highest of the year and financial health the lowest.">Chưa chắc. So khách với khách, hai điểm gần như không liên quan. Riêng tháng 12, điểm tương tác cao nhất năm còn điểm sức khỏe tài chính thấp nhất năm.</p>
+<p data-en="No. Averaged over the year, the two scores are almost unrelated. For the same customer, months with higher engagement tend to have lower financial health.">Không. Lấy trung bình cả năm thì hai điểm gần như không liên quan. Trong cùng một khách, tháng tương tác cao hơn thường là tháng điểm sức khỏe tài chính thấp hơn.</p>
 <p class="src" data-en="BI10 case by Team 4ward. Synthetic data from the brief: 999 customers, 12 months of 2025. No real customers.">Bài thi BI10 của Team 4ward. Dữ liệu tổng hợp của đề bài: 999 khách, 12 tháng năm 2025. Không có khách hàng thật.</p>
 </div>
 
@@ -131,7 +131,9 @@ footer a{min-height:44px;display:inline-flex;align-items:center}footer :focus-vi
 <div><h2 id="h-diem" data-en="Engagement and financial health, customer by customer">Tương tác và sức khỏe tài chính của từng khách</h2>
 <p class="lead" id="tq"></p>
 <p class="note" id="khoang" style="margin-top:12px"></p>
-<p class="note" style="margin-top:12px" data-en="One row per customer: the average of their scores over the year. Within a month, more engaged customers tend to score lower on health, so engagement is no sign of good health.">Mỗi khách tính một dòng, là điểm trung bình cả năm. Nếu xét trong cùng một tháng, khách tương tác nhiều hơn còn có xu hướng có điểm sức khỏe thấp hơn. Vì vậy không thể nhìn mức tương tác để đoán tài chính khỏe.</p></div>
+<h3 style="margin-top:28px" data-en="The same two scores, compared in different ways (Spearman)">Cùng hai điểm, so theo từng cách (Spearman)</h3>
+<table id="cach"></table>
+<p class="note" id="trong-khach" style="margin-top:12px"></p></div>
 <div><h3 data-en="Average financial health score, by engagement (score in brackets)">Điểm sức khỏe tài chính trung bình, theo mức tương tác (điểm trong ngoặc)</h3><ul class="rows" id="tu"></ul></div>
 </section>
 
@@ -299,9 +301,17 @@ function limit(){
 
 function fixed(){
   const Q=D.quartiles,names=[['Thấp nhất','Lowest'],['Thấp vừa','Lower middle'],['Cao vừa','Upper middle'],['Cao nhất','Highest']],c=num(D.correlation,2).replace('-','\u2212');
-  $('#tq').textContent=t('Chia 908 khách thành bốn nhóm theo điểm tương tác thì điểm sức khỏe tài chính gần như bằng nhau. Hệ số tương quan Spearman là '+c+', rất gần 0.','Split 908 customers into four groups by engagement, and financial health is almost the same in each. The Spearman correlation is '+c+', very close to 0.');
+  $('#tq').textContent=t('Lấy trung bình cả năm rồi chia 908 khách thành bốn nhóm theo điểm tương tác thì điểm sức khỏe tài chính gần như bằng nhau. Hệ số tương quan Spearman là '+c+', rất gần 0.','Take yearly averages, split 908 customers into four groups by engagement, and financial health is almost the same in each. The Spearman correlation is '+c+', very close to 0.');
   const minus=(x,d)=>num(x,d).replace('-','\u2212'),[low,high]=D.correlationRange,link=minus(D.spendIncome,2);
   $('#khoang').textContent=t('Khoảng 95% của hệ số này là từ '+minus(low,2)+' đến '+minus(high,2)+', tính bằng phép đổi Fisher z trên 908 khách.','The 95% range of this coefficient is '+minus(low,2)+' to '+minus(high,2)+', using the Fisher z transform on 908 customers.');
+  const W=D.ways;
+  $('#cach').replaceChildren(...table([t('Cách so','Comparison'),t('Hệ số','Coefficient')],[
+    [t('Giữa các khách, trung bình cả năm','Between customers, yearly average'),c],
+    [t('Giữa các khách, trong từng tháng','Between customers, within each month'),t('từ '+minus(W.months[1],2)+' đến '+minus(W.months[0],2),minus(W.months[1],2)+' to '+minus(W.months[0],2))],
+    [t('Trong cùng một khách, giữa các tháng','Within one customer, across months'),minus(W.within,2)],
+    [t('Trong cùng một khách, trừ mức chung của từng tháng','Within one customer, minus the overall level of each month'),minus(W.withoutMonthLevel,2)],
+    [t('Trong cùng một khách, giữ nguyên tỷ lệ chi trên thu nhập','Within one customer, with spending share held equal'),minus(W.sameSpendIncome,2)]]));
+  $('#trong-khach').textContent=t('Tháng khách tương tác trên mức quen của mình, điểm sức khỏe trung bình là '+num(W.healthAbove,1)+'; tháng dưới mức quen là '+num(W.healthBelow,1)+'. '+W.customersLower+'% khách theo chiều này. Một phần mối liên hệ đi cùng việc tháng đó khách chi nhiều hơn so với thu nhập. Đây vẫn chỉ là mối liên hệ.','In months when a customer is more engaged than usual, average health is '+num(W.healthAbove,1)+'; in less engaged months it is '+num(W.healthBelow,1)+'. This holds for '+W.customersLower+'% of customers. Part of the link comes with spending a larger share of income in those months. It is still only an association.');
   $('#lien-quan').textContent=t('Điểm sức khỏe tài chính đi rất sát tỷ lệ chi trên thu nhập (Spearman '+link+', theo từng khách từng tháng). Vì vậy điểm thấp ở tháng 12 chủ yếu cho thấy khách chi nhiều hơn so với thu nhập, không phải một tín hiệu riêng.','The health score closely follows the share of income spent (Spearman '+link+', per customer per month). So the low score in December mostly shows that customers spent more of their income. It is not a separate signal.');
   $('#tu').replaceChildren(...Q.map((q,i)=>barRow(t('Tương tác '+names[i][0].toLowerCase()+' ('+num(q[1],1)+')',names[i][1]+' engagement ('+num(q[1],1)+')'),q[2],num(q[2],1),t(num(q[0])+' khách',num(q[0])+' customers'))));
   $('#chi').replaceChildren(...D.spending.map((s,i)=>barRow(i?t('Tháng khỏe','Healthy months'):t('Tháng căng thẳng','Stressed months'),s[0],num(s[0],1)+'%',t(num(s[1])+' khách',num(s[1])+' customers'))));

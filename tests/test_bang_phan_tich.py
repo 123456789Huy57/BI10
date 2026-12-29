@@ -42,6 +42,24 @@ def test_extra_numbers_on_the_page(data, payload):
     assert payload["days"] == [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 
+def test_correlation_is_stated_three_ways(payload):
+    ways = payload["ways"]
+    assert ways["months"] == [-0.38, -0.22] and ways["within"] == -0.38 and ways["withoutDecember"] == -0.38
+    assert (ways["withoutMonthLevel"], ways["sameSpendIncome"]) == (-0.33, -0.17)
+    assert (ways["healthAbove"], ways["healthBelow"], ways["customersLower"]) == (63.5, 68.6, 84)
+
+
+def test_unrelated_is_only_said_about_the_yearly_average():
+    template = page.TEMPLATE.read_text(encoding="utf-8")
+    readme = (sl.ROOT / "README.md").read_text(encoding="utf-8")
+    for text, claim, scope in ((template, "gần như không liên quan", "trung bình cả năm"), (template, "almost unrelated", "averaged over the year"),
+                               (readme, "gần như không liên quan", "trung bình cả năm")):
+        sentences = [part for part in re.split(r"[.>]", text) if claim in part]
+        assert sentences and all(scope in part.lower() for part in sentences), claim
+    assert all(number in readme for number in ("-0,06", "-0,22 đến -0,38", "-0,33", "-0,17"))
+    assert "không bị ảnh hưởng" not in readme
+
+
 def test_committed_page_is_up_to_date(payload):
     assert page.OUTPUT.read_text(encoding="utf-8") == page.render(payload)
 

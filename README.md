@@ -8,7 +8,7 @@ Dữ liệu là dữ liệu tổng hợp: 999 khách, 12 tháng năm 2025. Khôn
 
 ## Kết quả chính
 
-**Tương tác cao không có nghĩa là tài chính khỏe.** So 908 khách với nhau, điểm tương tác và điểm sức khỏe tài chính gần như không liên quan (Spearman -0,06). Tháng 12 có mức tương tác cao nhất năm (79,17) và sức khỏe tài chính thấp nhất năm (54,25).
+**Tương tác cao không có nghĩa là tài chính khỏe.** Lấy trung bình cả năm của 908 khách thì hai điểm gần như không liên quan (Spearman -0,06). Trong cùng một khách, tháng tương tác cao hơn thường là tháng sức khỏe tài chính thấp hơn (-0,38). Tháng 12 có mức tương tác cao nhất năm (79,17) và sức khỏe tài chính thấp nhất năm (54,25).
 
 | Câu hỏi | Kết quả |
 |---|---|
@@ -79,9 +79,21 @@ CI trên GitHub chạy ba việc: tính lại các số, so trang phân tích v�
 
 ## Điểm cần lưu ý
 
-Các số trong hai đoạn đầu là phần bổ sung, không có trong báo cáo của nhóm. `kiem_tra_so_lieu.py` in riêng nhóm số này.
+Các số tới hết bảng tương quan là phần bổ sung, không có trong báo cáo của nhóm. `kiem_tra_so_lieu.py` in riêng nhóm số này.
 
-Điểm sức khỏe tài chính đi rất sát tỷ lệ chi trên thu nhập (Spearman -0,95, theo từng khách từng tháng). Vì vậy điểm thấp ở tháng 12 chủ yếu cho thấy khách chi nhiều hơn so với thu nhập, không phải một tín hiệu riêng. Kết luận về tương tác không bị ảnh hưởng, vì kết luận đó so khách với khách.
+Điểm sức khỏe tài chính đi rất sát tỷ lệ chi trên thu nhập (Spearman -0,95, theo từng khách từng tháng). Vì vậy điểm thấp ở tháng 12 chủ yếu cho thấy khách chi nhiều hơn so với thu nhập, không phải một tín hiệu riêng.
+
+Quan hệ giữa tương tác và sức khỏe tài chính tùy vào cách so:
+
+| Cách so (908 khách) | Spearman |
+|---|---:|
+| Giữa các khách, trung bình cả năm | -0,06 |
+| Giữa các khách, trong từng tháng | từ -0,22 đến -0,38, cả 12 tháng đều âm |
+| Trong cùng một khách, giữa các tháng | -0,38 (bỏ tháng 12 vẫn -0,38) |
+| Trong cùng một khách, trừ thêm mức chung của từng tháng | -0,33 |
+| Trong cùng một khách, giữ nguyên tỷ lệ chi trên thu nhập | -0,17 |
+
+Mối liên hệ này không chỉ do tháng 12. Khi giữ nguyên tỷ lệ chi trên thu nhập, hệ số giảm hơn một nửa, nên một phần lớn đi cùng việc tháng đó khách chi nhiều hơn. Phần còn lại, -0,17, cũng chỉ là mối liên hệ, không cho biết nguyên nhân. Số -0,06 không sai, nhưng lấy trung bình cả năm đã làm mất tín hiệu theo tháng.
 
 Hệ số -0,06 có khoảng 95% từ -0,12 đến 0,01, tính bằng phép đổi Fisher z trên 908 khách. Trong 69 khách từng có tháng căng thẳng, 64 người đang ở mức tương tác từ 70 trở lên đúng vào tháng đó.
 
@@ -96,5 +108,6 @@ Hệ số -0,06 có khoảng 95% từ -0,12 đến 0,01, tính bằng phép đ�
 
 ## Thay đổi
 
+- 29/12/2026: sửa kết luận về tương quan. Bản trước chỉ nêu số trung bình cả năm (-0,06), giờ thêm cách so theo tháng và trong cùng một khách. Làm cùng AI, sau khi nộp bài.
 - 25/12/2026, vòng sau: thêm phần số bổ sung ở trên, cột giao dịch mỗi ngày trong bảng 12 tháng, và CI. Làm cùng AI. Ngưỡng và số trong báo cáo giữ nguyên.
 - 25/12/2026: thêm bảng phân tích tương tác và test. Phần này không có trong bài gốc và làm cùng AI. Kết quả và ngưỡng của nhóm giữ nguyên.

@@ -83,6 +83,21 @@ def segment_rows(panel: pd.DataFrame, segment: pd.Series) -> list[list[float]]:
     return rows
 
 
+def correlation_ways(panel: pd.DataFrame) -> dict:
+    """Cùng hai điểm, ba cách so cho ba kết quả."""
+    months, within = sl.monthly_correlations(panel), sl.within_customer(panel)
+    return {
+        "months": [round(min(months), 2), round(max(months), 2)],
+        "within": round(within["all"], 2),
+        "withoutDecember": round(within["without_december"], 2),
+        "withoutMonthLevel": round(within["without_month_level"], 2),
+        "sameSpendIncome": round(within["same_spend_income"], 2),
+        "healthAbove": round(within["health_above"], 1),
+        "healthBelow": round(within["health_below"], 1),
+        "customersLower": round(within["customers_lower"]),
+    }
+
+
 def build_payload(data: pd.DataFrame) -> dict:
     panel, segment = sl.balanced_panel(data), sl.segments()
     if set(segment.index) != set(panel["consumer_id"]):
@@ -99,6 +114,7 @@ def build_payload(data: pd.DataFrame) -> dict:
         "quartiles": quartile_rows(panel),
         "correlation": round(correlation, 2),
         "correlationRange": [round(end, 2) for end in sl.fisher_range(correlation, len(customers))],
+        "ways": correlation_ways(panel),
         "everStressed": sl.ever_stressed(panel),
         "spendIncome": round(sl.spend_income_link(data), 2),
         "spending": [
