@@ -53,6 +53,7 @@ Hai lỗi đã được phát hiện và sửa trong quá trình đó:
 | `outputs/task1` đến `outputs/task5` | Báo cáo, bảng số và biểu đồ. Mở `task*_report.md` trước |
 | `so_lieu.py` | Đọc dữ liệu, ngưỡng và các phép tính dùng chung |
 | `kiem_tra_so_lieu.py` | Tính lại các số chính và so với báo cáo |
+| `so_sanh_so_nhom.py` | So chia 3 nhóm với 4, 5, 6 nhóm, bằng đúng hàm của Task 4 |
 | `dung_bang_phan_tich.py` | Dựng `bang_phan_tich/index.html` từ `mau.html`. Không dựng nếu số lệch với báo cáo |
 | `tests/` | Kiểm tra số trên bảng phân tích |
 | `data_dictionary.xlsx` | Mô tả các cột |
@@ -106,8 +107,22 @@ Hệ số -0,06 có khoảng 95% từ -0,12 đến 0,01, tính bằng phép đ�
 | 80 | 35,1% | 45 | 6 |
 | 81,4 | 25,3% | 43 | 6 |
 
+### So sánh chia 3 nhóm và 6 nhóm
+
+| | 3 nhóm (báo cáo) | 6 nhóm |
+|---|---:|---:|
+| Độ tách nhóm (silhouette, tối đa 1) | 0,230 | 0,236 |
+| Độ giống nhau khi lấy mẫu lại khách (ARI, 200 lần, tối đa 1) | khoảng 0,9 | khoảng 0,8 |
+| Khách từng căng thẳng trong nhóm có tỷ lệ cao nhất | 45/339 (13%) | 38/116 (33%) |
+
+Tính chung, 69 trong 908 khách từng căng thẳng (7,6%). Nhóm giữ 3 nhóm vì dễ dùng và ít thay đổi hơn. Cái giá là không thấy riêng nhóm cần giúp. Chia 4 hay 5 nhóm cũng chưa tách rõ (42/215 và 40/190). Chia 6 nhóm tách được vì điểm sức khỏe tài chính cũng là một biến đầu vào của K-Means.
+
+Vì vậy K-Means ở đây chỉ để mô tả thói quen, không để tìm người cần hỗ trợ. Thử chọn 136 khách bằng dữ liệu tháng 1–6 rồi xem 38 khách căng thẳng ở tháng 7–12: điểm sức khỏe trung bình bắt được 24, K-Means 6 nhóm bắt được 22. Cách đơn giản không kém, nên dùng thẳng điểm sức khỏe.
+
+Slide đã nộp ghi "Three stable behavioural segments". Chữ "stable" chỉ đúng khi đổi hạt giống ngẫu nhiên, nên báo cáo Task 4 đã bỏ chữ này. Các file prompt làm slide giữ nguyên như lúc nộp. Chạy lại phần so sánh: `python so_sanh_so_nhom.py`.
+
 ## Thay đổi
 
-- 29/12/2026: sửa kết luận về tương quan. Bản trước chỉ nêu số trung bình cả năm (-0,06), giờ thêm cách so theo tháng và trong cùng một khách. Làm cùng AI, sau khi nộp bài.
+- 29/12/2026: sửa kết luận về tương quan. Bản trước chỉ nêu số trung bình cả năm (-0,06), giờ thêm cách so theo tháng và trong cùng một khách. Thêm phần so 3 nhóm với 6 nhóm, bỏ chữ "stable". Làm cùng AI, sau khi nộp bài.
 - 25/12/2026, vòng sau: thêm phần số bổ sung ở trên, cột giao dịch mỗi ngày trong bảng 12 tháng, và CI. Làm cùng AI. Ngưỡng và số trong báo cáo giữ nguyên.
 - 25/12/2026: thêm bảng phân tích tương tác và test. Phần này không có trong bài gốc và làm cùng AI. Kết quả và ngưỡng của nhóm giữ nguyên.

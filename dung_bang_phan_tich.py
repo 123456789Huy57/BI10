@@ -14,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 import so_lieu as sl
+import so_sanh_so_nhom as so_nhom
 from kiem_tra_so_lieu import build_checks, build_extra_checks, matches
 
 TEMPLATE = sl.ROOT / "bang_phan_tich" / "mau.html"
@@ -98,6 +99,15 @@ def correlation_ways(panel: pd.DataFrame) -> dict:
     }
 
 
+def group_count_rows() -> list[dict]:
+    """Chia 3 nhóm và 6 nhóm. Độ ổn định đọc từ file vì phải lấy mẫu lại 200 lần."""
+    saved = pd.read_csv(so_nhom.OUTPUT).set_index("k")
+    return [{
+        "k": k, "silhouette": float(saved.loc[k, "silhouette"]), "stability": float(saved.loc[k, "ari_lay_mau_lai"]),
+        "size": int(saved.loc[k, "nhom_cang_thang_nhat"]), "stressed": int(saved.loc[k, "tung_cang_thang_trong_nhom"]),
+    } for k in (3, 6)]
+
+
 def build_payload(data: pd.DataFrame) -> dict:
     panel, segment = sl.balanced_panel(data), sl.segments()
     if set(segment.index) != set(panel["consumer_id"]):
@@ -122,6 +132,8 @@ def build_payload(data: pd.DataFrame) -> dict:
             for rows in (stressed, healthy)
         ],
         "segments": segment_rows(panel, segment),
+        "groupCounts": group_count_rows(),
+        "laterStress": dict(zip(("picked", "stressed", "byGroup", "byScore"), so_nhom.find_later_stress().values(), strict=True)),
     }
 
 

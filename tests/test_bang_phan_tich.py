@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import dung_bang_phan_tich as page
 import so_lieu as sl
+import so_sanh_so_nhom as so_nhom
 from kiem_tra_so_lieu import build_checks, build_extra_checks, matches
 
 
@@ -40,6 +41,27 @@ def test_extra_numbers_on_the_page(data, payload):
     assert payload["spendIncome"] == -0.95 and len(data) == 10992
     assert (payload["everStressed"], payload["thresholds"][0]["ever"]) == (69, 64)
     assert payload["days"] == [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+
+def test_three_and_six_groups_are_compared(payload):
+    three, six = payload["groupCounts"]
+    assert three == {"k": 3, "silhouette": 0.23, "stability": 0.9, "size": 339, "stressed": 45}
+    assert six == {"k": 6, "silhouette": 0.236, "stability": 0.8, "size": 116, "stressed": 38}
+    assert payload["laterStress"] == {"picked": 136, "stressed": 38, "byGroup": 22, "byScore": 24}
+
+
+def test_comparison_file_matches_a_fresh_run():
+    saved = pd.read_csv(so_nhom.OUTPUT)
+    assert saved["k"].tolist() == [3, 4, 5, 6]
+    fresh = pd.DataFrame([so_nhom.compare(k) for k in saved["k"]])
+    pd.testing.assert_frame_equal(saved.drop(columns="ari_lay_mau_lai"), fresh)
+
+
+def test_three_groups_are_not_called_stable():
+    for name in ("outputs/task4/task4_report.md", "Task 4.py", "README.md"):
+        text = (sl.ROOT / name).read_text(encoding="utf-8")
+        assert "three stable" not in text and "three behavioural segments" in text or name == "README.md", name
+    assert "tốt hơn K-Means" not in (sl.ROOT / "README.md").read_text(encoding="utf-8")
 
 
 def test_correlation_is_stated_three_ways(payload):

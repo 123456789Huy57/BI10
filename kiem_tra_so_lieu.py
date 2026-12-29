@@ -7,6 +7,7 @@ Chạy: python kiem_tra_so_lieu.py
 import pandas as pd
 
 import so_lieu as sl
+import so_sanh_so_nhom as so_nhom
 
 Check = tuple[str, float, float, float]  # tên, số trong báo cáo, số tính lại, sai số cho phép
 
@@ -40,6 +41,7 @@ def build_extra_checks(data: pd.DataFrame) -> list[Check]:
     customers = sl.customer_scores(panel)
     low, high = sl.fisher_range(sl.spearman(customers), len(customers))
     months, within = sl.monthly_correlations(panel), sl.within_customer(panel)
+    three, six, later = so_nhom.compare(3), so_nhom.compare(6), so_nhom.find_later_stress()
     per_day = sl.monthly(data)["transactions"] / sl.days_in_months()
     return [
         ("Khoảng 95% của hệ số -0,06, đầu dưới", -0.12, low, 0.005),
@@ -56,6 +58,15 @@ def build_extra_checks(data: pd.DataFrame) -> list[Check]:
         ("Sức khỏe ở tháng tương tác trên mức quen của khách", 63.5, within["health_above"], 0.05),
         ("Sức khỏe ở tháng tương tác dưới mức quen của khách", 68.6, within["health_below"], 0.05),
         ("Số khách có sức khỏe thấp hơn ở tháng tương tác trên mức quen (%)", 84, within["customers_lower"], 0.5),
+        ("Silhouette khi chia 3 nhóm", 0.230, three["silhouette"], 0.0005),
+        ("Silhouette khi chia 6 nhóm", 0.236, six["silhouette"], 0.0005),
+        ("Chia 3 nhóm: khách trong nhóm căng thẳng nhất", 339, three["nhom_cang_thang_nhat"], 0),
+        ("Chia 3 nhóm: từng căng thẳng trong nhóm đó", 45, three["tung_cang_thang_trong_nhom"], 0),
+        ("Chia 6 nhóm: khách trong nhóm căng thẳng nhất", 116, six["nhom_cang_thang_nhat"], 0),
+        ("Chia 6 nhóm: từng căng thẳng trong nhóm đó", 38, six["tung_cang_thang_trong_nhom"], 0),
+        ("Khách căng thẳng ở nửa cuối năm", 38, later["cang_thang_nua_sau"], 0),
+        ("Bắt được khi chọn 136 khách bằng K-Means 6 nhóm, tháng 1–6", 22, later["bat_duoc_kmeans"], 0),
+        ("Bắt được khi chọn 136 khách bằng điểm sức khỏe, tháng 1–6", 24, later["bat_duoc_diem_suc_khoe"], 0),
     ]
 
 

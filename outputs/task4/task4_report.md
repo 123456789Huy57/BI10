@@ -2,7 +2,7 @@
 
 ## Executive finding
 
-The data supports **three stable behavioural segments**, rather than forcing the
+The data supports **three behavioural segments**, rather than forcing the
 six optional labels in the brief. The solution separates customers mainly by
 activity, discretionary/digital mix, and spending volatility. Mean financial
 health remains close across all three groups, reinforcing the central finding:
@@ -33,6 +33,11 @@ choice is **k=3**:
 - smallest cluster **193 customers**;
 - mean seed-stability ARI **0.994**,
   minimum **0.989** across 20 seeds.
+
+Repeating the clustering with other random seeds gives almost the same three
+groups. Resampling the customers changes them more (average ARI about 0.9), and
+the silhouette of 0.230 is low, so read these as descriptive groups, not as fixed
+types of customer. `outputs/task4/task4_so_sanh_so_nhom.csv` compares k=3 to k=6.
 
 Validation indicates moderate overlap rather than perfectly isolated customer
 types. This is reported as a limitation instead of manufacturing extra segments.
